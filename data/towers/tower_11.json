@@ -1,0 +1,13 @@
+{
+  "id": "tower_11",
+  "display_name": "榴弹炮",
+  "cost": 320,
+  "stats": {
+    "range": 90,
+    "damage": 16,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "炮弹越来越大，敌人无处可逃！"
+}

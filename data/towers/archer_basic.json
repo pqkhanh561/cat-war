@@ -1,0 +1,13 @@
+{
+  "id": "archer_basic",
+  "display_name": "初级箭塔",
+  "cost": 100,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 1.0,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "初级箭塔可以在远距离射杀别人"
+}

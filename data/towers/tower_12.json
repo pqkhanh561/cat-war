@@ -1,0 +1,13 @@
+{
+  "id": "tower_12",
+  "display_name": "机器人装甲车",
+  "cost": 340,
+  "stats": {
+    "range": 90,
+    "damage": 16,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "全屏幕跟踪导弹，对近距离敌人释放炮弹\n敌人数量增加是释放shit减速敌人"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "tower_13",
+  "display_name": "盗贼基地",
+  "cost": 360,
+  "stats": {
+    "range": 50,
+    "damage": 0,
+    "fire_rate": 0.0,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "召唤盗贼\n攻击敌人，盗取金钱，闪避敌人攻击"
+}

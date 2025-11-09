@@ -1,0 +1,13 @@
+{
+  "id": "tower_15",
+  "display_name": "巫师塔",
+  "cost": 400,
+  "stats": {
+    "range": 50,
+    "damage": 60,
+    "fire_rate": 1.5,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "充能3个能量球攻击敌人\n召唤自然力量——龙卷风"
+}

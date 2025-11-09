@@ -1,0 +1,13 @@
+{
+  "id": "tower_10",
+  "display_name": "高级魔法塔",
+  "cost": 300,
+  "stats": {
+    "range": 90,
+    "damage": 16,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "更高的攻击，可以延缓敌人进攻"
+}

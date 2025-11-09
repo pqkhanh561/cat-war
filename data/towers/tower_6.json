@@ -1,0 +1,13 @@
+{
+  "id": "tower_6",
+  "display_name": "中级魔法塔",
+  "cost": 220,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 1.0,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "魔法攻击，能撕碎敌人"
+}

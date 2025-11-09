@@ -1,0 +1,13 @@
+{
+  "id": "barracks_basic",
+  "display_name": "民兵",
+  "cost": 120,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 0.0,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "训练民命，可阻止和对抗敌人"
+}

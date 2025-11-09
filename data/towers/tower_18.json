@@ -1,0 +1,13 @@
+{
+  "id": "tower_18",
+  "display_name": "高级炮塔",
+  "cost": 460,
+  "stats": {
+    "range": 90,
+    "damage": 16,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "注：此货是高级塔"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "tower_14",
+  "display_name": "死灵法师塔",
+  "cost": 380,
+  "stats": {
+    "range": 50,
+    "damage": 60,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "召唤死亡骑士\n死在死灵法师手下的敌人都会变成骷髅兵！"
+}

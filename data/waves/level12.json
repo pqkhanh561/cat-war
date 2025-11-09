@@ -1,0 +1,240 @@
+[
+  {
+    "t": 0.0,
+    "spawn": "enemy_17",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 0.5,
+    "spawn": "enemy_17",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 1.0,
+    "spawn": "enemy_17",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 1.5,
+    "spawn": "enemy_17",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 2.0,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 2.5,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 3.0,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 3.5,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 4.0,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 4.5,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 5.0,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 5.5,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 6.0,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 6.5,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 7.0,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 7.5,
+    "spawn": "enemy_20",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 8.0,
+    "spawn": "enemy_13",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 8.5,
+    "spawn": "enemy_20",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 9.0,
+    "spawn": "enemy_20",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 10.5,
+    "spawn": "enemy_21",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 11.0,
+    "spawn": "enemy_21",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 11.5,
+    "spawn": "enemy_21",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 12.0,
+    "spawn": "enemy_22",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 12.5,
+    "spawn": "enemy_22",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 13.0,
+    "spawn": "enemy_23",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 13.5,
+    "spawn": "enemy_23",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 14.0,
+    "spawn": "enemy_23",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 14.5,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 15.0,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 15.5,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 16.0,
+    "spawn": "enemy_18",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 16.5,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 17.0,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 17.5,
+    "spawn": "enemy_19",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  }
+]

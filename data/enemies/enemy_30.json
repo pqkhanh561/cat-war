@@ -1,0 +1,11 @@
+{
+  "id": "enemy_30",
+  "display_name": "小怪兽31",
+  "hp": 100,
+  "speed": 100,
+  "defense": 100,
+  "magic_defense": 100,
+  "lives_lost": 1,
+  "gold_reward": 10,
+  "note": "小菜一碟"
+}

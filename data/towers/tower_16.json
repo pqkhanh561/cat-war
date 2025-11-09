@@ -1,0 +1,13 @@
+{
+  "id": "tower_16",
+  "display_name": "地震塔",
+  "cost": 420,
+  "stats": {
+    "range": 50,
+    "damage": 100,
+    "fire_rate": 1.5,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "挖掘技术顶峰，用地震伤害并且减速周围敌人"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "enemy_40",
+  "display_name": "小怪兽41",
+  "hp": 200,
+  "speed": 200,
+  "defense": 200,
+  "magic_defense": 200,
+  "lives_lost": 2,
+  "gold_reward": 20,
+  "note": "有点厉害"
+}

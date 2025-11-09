@@ -2,41 +2,652 @@
   {
     "t": 0.0,
     "spawn": "grunt",
-    "count": 6,
-    "spacing": 0.4,
-    "lane": "center"
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
   },
   {
-    "t": 8.0,
-    "spawn": "runner",
-    "count": 10,
-    "spacing": 0.2,
-    "lane": "left"
-  },
-  {
-    "t": 15.0,
+    "t": 1.5,
     "spawn": "grunt",
-    "count": 8,
-    "spacing": 0.3,
-    "lane": "right"
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
   },
   {
-    "t": 20.0,
-    "boss": "ogre_king",
-    "lane": "center"
-  },
-  {
-    "t": 25.0,
-    "spawn": "runner",
-    "count": 15,
-    "spacing": 0.15,
-    "lane": "left"
-  },
-  {
-    "t": 25.0,
+    "t": 2.0,
     "spawn": "grunt",
-    "count": 12,
-    "spacing": 0.2,
-    "lane": "right"
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 2.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 3.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 3.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 10.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 10.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 11.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 15.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 16.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 20.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 21.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 23.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 24.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 28.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 31.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 31.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 44.0,
+    "spawn": "runner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 44.5,
+    "spawn": "runner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 45.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 45.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 48.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 50.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 52.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 52.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 55.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 55.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 56.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 57.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 65.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 65.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 71.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 71.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 73.0,
+    "spawn": "runner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 73.5,
+    "spawn": "runner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 74.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 74.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 77.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 77.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 80.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 80.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 85.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 85.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 86.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 86.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 90.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 90.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 91.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 91.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 92.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 92.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 94.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 94.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 96.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 96.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 97.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 97.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 100.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 100.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 101.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 101.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 102.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 102.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 103.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 103.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 104.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 104.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 105.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 105.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 108.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 108.5,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 109.0,
+    "spawn": "zombie_spawner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 112.5,
+    "spawn": "scout",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 113.0,
+    "spawn": "scout",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 121.5,
+    "spawn": "soldier",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 122.0,
+    "spawn": "soldier",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 124.5,
+    "spawn": "soldier",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 125.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 125.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 126.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 126.5,
+    "spawn": "soldier",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 134.0,
+    "spawn": "soldier",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 134.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 139.0,
+    "spawn": "warrior",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 139.5,
+    "spawn": "warrior",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 140.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 140.5,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_2"
+  },
+  {
+    "t": 141.0,
+    "spawn": "runner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 141.5,
+    "spawn": "runner",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 146.0,
+    "spawn": "grunt",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
+  },
+  {
+    "t": 146.5,
+    "spawn": "scout",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_0"
+  },
+  {
+    "t": 149.0,
+    "spawn": "scout",
+    "count": 1,
+    "spacing": 0.5,
+    "lane": "center_1"
   }
 ]

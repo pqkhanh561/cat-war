@@ -1,0 +1,13 @@
+{
+  "id": "archer_medium",
+  "display_name": "中级箭塔",
+  "cost": 180,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 1.0,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "中级箭塔使用长弓，范围更大"
+}

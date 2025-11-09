@@ -1,0 +1,13 @@
+{
+  "id": "artillery_basic",
+  "display_name": "大炮",
+  "cost": 160,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 2.0,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "丢炮弹造成大面积伤害"
+}

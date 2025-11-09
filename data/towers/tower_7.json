@@ -1,0 +1,13 @@
+{
+  "id": "tower_7",
+  "display_name": "火炮",
+  "cost": 240,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "增强弹药，攻击范围更大"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "tower_9",
+  "display_name": "骑士",
+  "cost": 280,
+  "stats": {
+    "range": 90,
+    "damage": 16,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "他们是专业士兵，装备有重型装甲"
+}

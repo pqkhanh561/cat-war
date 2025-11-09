@@ -1,0 +1,13 @@
+{
+  "id": "mage_basic",
+  "display_name": "魔法塔",
+  "cost": 140,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 1.5,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "魔法攻击，无视敌人护甲"
+}

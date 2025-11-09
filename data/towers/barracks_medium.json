@@ -1,0 +1,13 @@
+{
+  "id": "barracks_medium",
+  "display_name": "步兵",
+  "cost": 200,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "比民兵更好的装备"
+}

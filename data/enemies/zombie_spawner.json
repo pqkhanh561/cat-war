@@ -1,0 +1,11 @@
+{
+  "id": "zombie_spawner",
+  "display_name": "小怪兽3",
+  "hp": 200,
+  "speed": 200,
+  "defense": 200,
+  "magic_defense": 200,
+  "lives_lost": 2,
+  "gold_reward": 20,
+  "note": "注：死亡之后变成僵尸"
+}

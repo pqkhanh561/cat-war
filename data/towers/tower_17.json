@@ -1,0 +1,13 @@
+{
+  "id": "tower_17",
+  "display_name": "高级兵营塔",
+  "cost": 440,
+  "stats": {
+    "range": 90,
+    "damage": 16,
+    "fire_rate": 0.8333333333333334,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "注：此货是高级塔"
+}

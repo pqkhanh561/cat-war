@@ -1,0 +1,13 @@
+{
+  "id": "tower_8",
+  "display_name": "高级箭塔",
+  "cost": 260,
+  "stats": {
+    "range": 90,
+    "damage": 6,
+    "fire_rate": 1.0,
+    "projectile_speed": 200
+  },
+  "upgrades": [],
+  "note": "达到高级后，他们的攻击范围和伤害都会提高"
+}
