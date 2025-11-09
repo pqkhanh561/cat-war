@@ -303,17 +303,316 @@ Wallet gold: 30
 
 
 # Task checklist
-FIX-001 — Make IDynamic extend IUpdatable; update diagram. (very quick)
+Goal
 
-TEST-001 — Add unit tests for event ordering, Slow stacking, Stun precedence. (high priority)
+Add a playable Cat Defense mini-game (Arcade window) that uses the engine’s model/view seams or simple standalone code if you prefer minimal changes. Controls: arrow keys / mouse horizontal move, SPACE to restart. Gameplay: red enemies fall; each that reaches bottom gives +10 points; collision with player = game over; new enemies spawn as old ones pass. Visual: green background, blue player at bottom, red enemies, score at top-left.
 
-OPT-001 — Implement deterministic ordering when returning cells from UniformGrid._get_cells_in_radius. (medium)
+Overall approach (recommended)
 
-API-001 — Standardize spawn_projectile signature and update diagram + code. (medium)
+Implement a separate demo app: src/td_engine/demo/cat_defense.py. Keep model logic headless where possible; view uses arcade.
 
-## Summary
-- **41 tests** - all passing ✓
-- **2 working demos** - minimal and projectiles ✓
-- **100% task completion** ✓
-- **Type hints throughout** ✓
-- **SOLID principles applied** ✓
+Reuse existing primitives where appropriate: Vec2, GameModel, IUpdatable, EventBus. If those are heavy, create a lightweight local loop inside the demo.
+
+Provide fallback if Arcade is not available: a headless simulation mode (for CI/tests).
+
+Add unit tests for spawn/collision/score/restart logic (headless).
+
+Add README snippet describing controls and run command.
+
+Tickets for the AI agent
+TICKET-CD-001 — Create demo entrypoint
+
+What
+
+Add src/td_engine/demo/cat_defense.py containing a full Arcade app class CatDefense(arcade.Window) (or arcade.View depending on style) with setup(), on_draw(), on_update(dt), on_key_press(), on_mouse_motion().
+
+Why
+
+Isolated demo, safe to run locally.
+
+How to test
+
+On machine with Arcade installed, run python -m td_engine.demo.cat_defense.
+
+Acceptance
+
+App opens a window, shows green background, player sprite at bottom, no crash.
+
+Implementation notes
+
+Use small placeholder sprites (can use graphics/ui/misc/Default@2x.png or draw simple colored rectangles/circles).
+
+Command-line flags: --headless toggles non-Arcade unit-run mode.
+
+TICKET-CD-002 — Player class & controls
+
+What
+
+Implement CatPlayer model + view:
+
+Model fields: pos: Vec2, speed: float, width: float.
+
+Methods: move_left(dt), move_right(dt), set_x(x), get_bbox() or radius.
+
+In the Arcade demo map keys/mouse to CatPlayer.set_x() or velocity.
+
+Why
+
+Implements arrow keys & mouse control.
+
+How to test
+
+Manual: arrow keys move sprite; mouse moves horizontally; player clamped to screen.
+
+Acceptance
+
+Player moves left/right smoothly; stays inside screen bounds.
+
+Implementation snippet
+```
+# in demo file
+player_x = screen_width // 2
+player_width = 48
+def on_mouse_motion(self, x, y, dx, dy): self.player.set_x(x)
+def on_key_press(self, key, mod): if key==arcade.key.LEFT: self.player.vx = -speed
+# on_key_release set vx=0
+```
+TICKET-CD-003 — Enemy spawning & lifecycle
+
+What
+
+Implement FallingEnemy model and spawn system:
+
+Fields: pos: Vec2, speed: float, radius.
+
+Spawn logic: maintain max_enemies_on_screen or spawn each time an enemy reaches bottom (per your gameplay note: "New enemies spawn as old ones pass").
+
+When enemy y <= 0 (bottom), increment score by +10 and respawn a new enemy at top with random x and speed in range.
+
+Why
+
+Core gameplay loop: falling enemies and scoring.
+
+How to test
+
+Headless test: run world.update(dt) N ticks and assert score increments when enemy passes bottom.
+
+Acceptance
+
+Each enemy that reaches bottom increases score by 10 and is replaced.
+
+Implementation notes
+
+Use random seeded via IRng or fixed for tests.
+
+For visual: draw red circles or use graphics/sprites/enemies/... if available.
+
+TICKET-CD-004 — Collision detection & game over
+
+What
+
+Detect collision between player and enemy using simple circle-rect or circle-circle collision.
+
+On collision: set game_over=True; stop movement updates; show "Game Over — press SPACE to restart".
+
+Why
+
+Gameplay rule: enemy hitting player ends game.
+
+How to test
+
+Headless unit test: position enemy to collide and call update -> game_over True.
+
+Acceptance
+
+Collision triggers game over, stops spawning; pressing SPACE restarts game (score=0, enemies reset).
+
+Implementation snippet
+
+def collides(player, enemy):
+    dx = player.x - enemy.x
+    dy = player.y - enemy.y
+    return dx*dx + dy*dy <= (player.radius + enemy.radius)**2
+
+TICKET-CD-005 — Scoring & UI
+
+What
+
+Add score integer to demo; draw text at top-left showing current score.
+
+When enemy reaches bottom: score += 10.
+
+Show "Game Over" text centered when game_over.
+
+Why
+
+Player feedback and progress.
+
+How to test
+
+Headless test: simulate enemy passes and assert score increments; assert UI text exists (or accept via console).
+
+Acceptance
+
+Score is visible in UI and updated properly.
+
+TICKET-CD-006 — Restart logic & SPACE handling
+
+What
+
+On pressing SPACE when game_over, call setup() or reset() to clear enemies, reset score, and resume.
+
+Why
+
+Restart control.
+
+How to test
+
+Simulate game over in headless test, call on_key_press(SPACE), assert game restarted.
+
+Acceptance
+
+Game restarts and behaves identically to a fresh run.
+
+TICKET-CD-007 — Headless test harness
+
+What
+
+Create tests/test_cat_defense.py with headless versions of game functions:
+
+Create model-only CatDefenseModel with player, list enemies, score, update(dt), on_key_press.
+
+Tests: spawn & pass bottom => score; collision => game_over; restart resets state.
+
+Why
+
+Enable automated CI tests without Arcade.
+
+How to test
+
+pytest tests/test_cat_defense.py should pass in CI.
+
+Acceptance
+
+All tests pass headless.
+
+TICKET-CD-008 — Visual polish & assets (optional)
+
+What
+
+If graphics assets exist, use them for sprites; otherwise draw simple colored shapes.
+
+Add sound SFX: play a short "pass" sound when enemy reaches bottom and "hit" sound on collision (use simpleaudio or Arcade sound if available). Use headless mock for CI.
+
+Why
+
+Improve player experience.
+
+How to test
+
+Manual run with --assets flag. Headless tests ignore sound.
+
+Acceptance
+
+Sounds play when assets present; headless mode logs events instead.
+
+TICKET-CD-009 — Documentation & README
+
+What
+
+Add docs/CAT_DEFENSE.md and update main README with instructions:
+
+how to run: python -m td_engine.demo.cat_defense
+
+controls: left/right, mouse, SPACE restart
+
+options: --headless, --assets, --seed=123
+
+Why
+
+Developer + QA clarity.
+
+Acceptance
+
+README contains run instructions and control mapping.
+
+Implementation details & sample code (concise)
+
+A minimal model-only class (headless):
+```
+# src/td_engine/demo/cat_defense_model.py
+from td_engine.core import Vec2
+import random
+
+class CatDefenseModel:
+    def __init__(self, width=800, height=600, seed=1):
+        self.width, self.height = width, height
+        self.player = SimpleNamespace(x=width//2, y=50, radius=24, speed=400)
+        self.enemies = []
+        self.score = 0
+        self.game_over = False
+        self.rng = random.Random(seed)
+        for _ in range(3):
+            self._spawn_enemy()
+
+    def _spawn_enemy(self):
+        x = self.rng.randint(20, self.width-20)
+        y = self.height + self.rng.randint(0, 200)
+        speed = self.rng.uniform(80, 200)
+        self.enemies.append(SimpleNamespace(x=x, y=y, radius=18, speed=speed))
+
+    def update(self, dt):
+        if self.game_over: return
+        for e in list(self.enemies):
+            e.y -= e.speed * dt
+            if e.y <= 0:
+                self.score += 10
+                self.enemies.remove(e)
+                self._spawn_enemy()
+            elif (self._collide(e)):
+                self.game_over = True
+
+    def _collide(self, e):
+        dx = self.player.x - e.x; dy = self.player.y - e.y
+        return dx*dx + dy*dy <= (self.player.radius + e.radius)**2
+
+    def move_player_to(self, x):
+        self.player.x = max(self.player.radius, min(self.width-self.player.radius, x))
+
+    def restart(self):
+        self.__init__(self.width, self.height, seed=self.rng.seed)
+
+```
+Arcade view will wrap this model and draw shapes or sprites.
+
+Tests to implement (headless)
+
+Add tests/test_cat_defense.py:
+
+test_enemy_pass_increments_score(): spawn enemy just above bottom, call update(dt) until pass, assert score +10 and enemy replaced.
+
+test_collision_triggers_game_over(): place enemy overlapping player, call update(1/60), assert game_over.
+
+test_restart_resets_state(): set game_over=True, call restart(), assert game_over is False and score == 0.
+
+Prioritization & timeline for agent
+
+Implement headless model + tests (TICKET-CD-003, CD-004, CD-007). — High
+
+Add demo Arcade window & controls (CD-001, CD-002, CD-005, CD-006). — Medium
+
+Assets & sounds optional (CD-008). — Low
+
+Docs and README (CD-009). — Low
+
+Acceptance criteria (overall)
+
+Headless tests pass on CI.
+
+Running python -m td_engine.demo.cat_defense opens an Arcade window showing green background, blue player, red falling enemies, score top-left.
+
+Arrow keys and mouse move player; SPACE restarts on game over.
+
+Each enemy that passes bottom increases score by 10 and is replaced.
+
+Collision sets game_over and stops updates.

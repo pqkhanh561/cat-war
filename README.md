@@ -43,7 +43,24 @@ This installs the package with dev dependencies (pytest, mypy).
 
 ## Running Demos
 
-The engine includes two demo scripts that run headless simulations:
+The engine includes several demo applications:
+
+### Cat Defense (Playable Game) 🎮
+
+A fun, playable falling enemies game with Arcade graphics:
+
+```bash
+python -m td_engine.demo.cat_defense
+```
+
+**Controls**: Arrow keys or mouse to move, SPACE to restart.
+
+**Headless mode** (no graphics, for CI/testing):
+```bash
+python -m td_engine.demo.cat_defense --headless --duration=10
+```
+
+See [docs/CAT_DEFENSE.md](docs/CAT_DEFENSE.md) for full documentation.
 
 ### Minimal Demo
 ```bash
