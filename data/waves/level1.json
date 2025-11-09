@@ -1,0 +1,42 @@
+[
+  {
+    "t": 0.0,
+    "spawn": "grunt",
+    "count": 6,
+    "spacing": 0.4,
+    "lane": "center"
+  },
+  {
+    "t": 8.0,
+    "spawn": "runner",
+    "count": 10,
+    "spacing": 0.2,
+    "lane": "left"
+  },
+  {
+    "t": 15.0,
+    "spawn": "grunt",
+    "count": 8,
+    "spacing": 0.3,
+    "lane": "right"
+  },
+  {
+    "t": 20.0,
+    "boss": "ogre_king",
+    "lane": "center"
+  },
+  {
+    "t": 25.0,
+    "spawn": "runner",
+    "count": 15,
+    "spacing": 0.15,
+    "lane": "left"
+  },
+  {
+    "t": 25.0,
+    "spawn": "grunt",
+    "count": 12,
+    "spacing": 0.2,
+    "lane": "right"
+  }
+]

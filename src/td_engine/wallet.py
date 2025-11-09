@@ -30,3 +30,21 @@ class Wallet:
             enemy: The enemy that died
         """
         self.gold += self.gold_per_kill
+    
+    def spend(self, amount: float) -> None:
+        """
+        Spend gold.
+        
+        Args:
+            amount: Amount of gold to spend
+        """
+        self.gold -= amount
+    
+    def earn(self, amount: float) -> None:
+        """
+        Earn gold.
+        
+        Args:
+            amount: Amount of gold to earn
+        """
+        self.gold += amount

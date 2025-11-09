@@ -73,8 +73,9 @@ def test_world_cleanup_dead_enemies():
     bus = EventBus()
     world = GameModel(bus)
     
-    alive_enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0)]))
-    dead_enemy = Enemy(pos=Vec2(5, 5), hp=10, speed=5, path=Path([Vec2(5, 5)]))
+    # Use longer paths so enemies don't reach the end during the update
+    alive_enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0), Vec2(1000, 0)]))
+    dead_enemy = Enemy(pos=Vec2(5, 5), hp=10, speed=5, path=Path([Vec2(5, 5), Vec2(1000, 5)]))
     
     world.enemies.append(alive_enemy)
     world.enemies.append(dead_enemy)

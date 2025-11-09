@@ -125,3 +125,41 @@ class IProjectileFactory(Protocol):
             Created projectile
         """
         ...
+
+
+class IRng(Protocol):
+    """Protocol for random number generators."""
+    
+    def random(self) -> float:
+        """Return a random float in [0.0, 1.0)."""
+        ...
+    
+    def randint(self, a: int, b: int) -> int:
+        """Return a random integer N such that a <= N <= b."""
+        ...
+    
+    def choice(self, seq: list) -> Any:
+        """Choose a random element from a non-empty sequence."""
+        ...
+    
+    def shuffle(self, seq: list) -> None:
+        """Shuffle list in-place."""
+        ...
+
+
+class IDynamic(Protocol):
+    """Protocol for dynamic entities that move and collide."""
+    
+    @property
+    def pos(self) -> Vec2:
+        """Current position of the dynamic entity."""
+        ...
+    
+    @property
+    def vel(self) -> Vec2:
+        """Current velocity of the dynamic entity."""
+        ...
+    
+    def update(self, dt: float) -> None:
+        """Update the entity's state given elapsed time dt."""
+        ...

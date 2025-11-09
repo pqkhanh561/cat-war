@@ -31,17 +31,23 @@ class GameModel:
     Updates all entities and cleans up dead/done items.
     """
 
-    def __init__(self, bus: EventBus) -> None:
+    def __init__(self, bus: EventBus, lives: int = 20) -> None:
         """
         Initialize the game model.
         
         Args:
             bus: Event bus for pub-sub communication
+            lives: Starting number of lives (default 20)
         """
         self.bus = bus
         self.enemies: list = []
         self.towers: list = []
         self.dynamics: list = []
+        self.lives = lives
+        self.max_lives = lives
+        self.game_over = False
+        self.map = None  # Map instance with lanes and build pads
+        self.wallet = None  # Wallet instance for gold management
 
     def add_dynamic(self, obj: IDynamic) -> None:
         """
@@ -51,6 +57,18 @@ class GameModel:
             obj: Dynamic object to add
         """
         self.dynamics.append(obj)
+    
+    def execute_command(self, command: "Command") -> dict:
+        """
+        Execute a command on the game model.
+        
+        Args:
+            command: Command to execute (BuildTowerCommand, UpgradeTowerCommand, etc.)
+            
+        Returns:
+            Result dictionary with success status and data
+        """
+        return command.execute(self)
     
     def spawn_projectile(self, projectile: IDynamic, tower_pos: Vec2 | None = None, 
                         target_pos: Vec2 | None = None, metadata: dict | None = None) -> None:
@@ -97,6 +115,48 @@ class GameModel:
         #     )
         #     self.bus.emit(TOPIC_TOWER_SPAWN_PROJECTILE, payload)
 
+    def on_enemy_leaked(self, enemy) -> None:
+        """
+        Handle an enemy reaching the end of the path.
+        
+        Args:
+            enemy: The enemy that leaked
+        """
+        self.lives -= 1
+        
+        # Emit enemy.leaked.v1 event
+        from td_engine.events import create_event_payload
+        import time
+        
+        payload = {
+            "topic": "enemy.leaked.v1",
+            "version": "1.0.0",
+            "timestamp": int(time.time() * 1000),
+            "seed": getattr(self, 'seed', None),
+            "data": {
+                "enemy_id": getattr(enemy, 'id', id(enemy)),
+                "type": getattr(enemy, 'type', 'unknown'),
+                "lane": getattr(enemy, 'lane', 'default'),
+                "lives_left": self.lives
+            }
+        }
+        self.bus.emit("enemy.leaked.v1", payload)
+        
+        # Check for game over
+        if self.lives <= 0 and not self.game_over:
+            self.game_over = True
+            game_over_payload = {
+                "topic": "game.over.v1",
+                "version": "1.0.0",
+                "timestamp": int(time.time() * 1000),
+                "seed": getattr(self, 'seed', None),
+                "data": {
+                    "reason": "lives_depleted",
+                    "score": getattr(self, 'score', 0)
+                }
+            }
+            self.bus.emit("game.over.v1", game_over_payload)
+    
     def update(self, dt: float) -> None:
         """
         Update all entities and clean up dead/done items.
@@ -104,12 +164,21 @@ class GameModel:
         Args:
             dt: Time delta in seconds
         """
+        # Don't update if game is over
+        if self.game_over:
+            return
+        
         # Update enemies
         for enemy in self.enemies:
             enemy.update(dt)
         
-        # Clean up dead enemies
-        self.enemies = [e for e in self.enemies if not e.is_dead]
+        # Check for leaked enemies before cleanup
+        leaked = [e for e in self.enemies if not e.is_dead and e.reached_end()]
+        for enemy in leaked:
+            self.on_enemy_leaked(enemy)
+        
+        # Clean up dead enemies and leaked enemies
+        self.enemies = [e for e in self.enemies if not e.is_dead and not e.reached_end()]
         
         # Update spatial indices (after enemy cleanup)
         # Note: Towers hold references to spatial indices and should rebuild them

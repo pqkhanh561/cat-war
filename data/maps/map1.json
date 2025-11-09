@@ -1,0 +1,45 @@
+{
+  "name": "Forest Crossing",
+  "lanes": {
+    "center": {
+      "waypoints": [
+        [0, 400],
+        [200, 400],
+        [400, 300],
+        [600, 300],
+        [800, 400],
+        [1000, 400]
+      ]
+    },
+    "left": {
+      "waypoints": [
+        [0, 200],
+        [300, 200],
+        [500, 250],
+        [700, 200],
+        [1000, 200]
+      ]
+    },
+    "right": {
+      "waypoints": [
+        [0, 600],
+        [250, 600],
+        [450, 550],
+        [650, 600],
+        [1000, 600]
+      ]
+    }
+  },
+  "pads": [
+    {"id": "pad1", "pos": [150, 300], "allowed": ["archer", "barracks"]},
+    {"id": "pad2", "pos": [350, 350], "allowed": ["archer", "mage", "artillery"]},
+    {"id": "pad3", "pos": [550, 350], "allowed": ["artillery", "barracks"]},
+    {"id": "pad4", "pos": [750, 300], "allowed": []},
+    {"id": "pad5", "pos": [150, 500], "allowed": ["archer", "mage"]},
+    {"id": "pad6", "pos": [450, 450], "allowed": ["mage", "artillery"]},
+    {"id": "pad7", "pos": [750, 500], "allowed": ["barracks"]},
+    {"id": "pad8", "pos": [250, 100], "allowed": []},
+    {"id": "pad9", "pos": [600, 150], "allowed": ["archer"]},
+    {"id": "pad10", "pos": [850, 300], "allowed": []}
+  ]
+}

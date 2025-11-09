@@ -1,0 +1,27 @@
+{
+  "name": "Paladin",
+  "pos": [400, 300],
+  "hp": 200,
+  "max_hp": 200,
+  "speed": 100.0,
+  "abilities": [
+    {
+      "id": "holy_strike",
+      "name": "Holy Strike",
+      "cooldown": 5.0,
+      "mana_cost": 0
+    },
+    {
+      "id": "shield_bash",
+      "name": "Shield Bash",
+      "cooldown": 8.0,
+      "mana_cost": 0
+    },
+    {
+      "id": "divine_heal",
+      "name": "Divine Heal",
+      "cooldown": 15.0,
+      "mana_cost": 0
+    }
+  ]
+}
