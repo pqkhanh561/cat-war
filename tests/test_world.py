@@ -119,3 +119,114 @@ def test_world_add_dynamic():
     
     assert len(world.dynamics) == 1
     assert world.dynamics[0] is dynamic
+
+
+# ===============================
+# spawn_projectile() seam tests (TICKET-013)
+# ===============================
+
+def test_spawn_projectile_adds_to_dynamics():
+    """Test that spawn_projectile adds projectile to dynamics list."""
+    bus = EventBus()
+    world = GameModel(bus)
+    
+    projectile = FakeDynamic()
+    world.spawn_projectile(projectile)
+    
+    assert len(world.dynamics) == 1
+    assert world.dynamics[0] is projectile
+
+
+def test_spawn_projectile_with_metadata():
+    """Test spawn_projectile with optional metadata parameters."""
+    bus = EventBus()
+    world = GameModel(bus)
+    
+    projectile = FakeDynamic()
+    tower_pos = Vec2(10, 20)
+    target_pos = Vec2(50, 60)
+    metadata = {"damage": 15, "type": "straight"}
+    
+    # Should not raise
+    world.spawn_projectile(
+        projectile,
+        tower_pos=tower_pos,
+        target_pos=target_pos,
+        metadata=metadata
+    )
+    
+    assert len(world.dynamics) == 1
+    assert world.dynamics[0] is projectile
+
+
+def test_spawn_projectile_used_by_factories():
+    """Test that projectile factories use spawn_projectile seam."""
+    from td_engine.factories import ProjectileFactory, CannonFactory
+    from td_engine.enemy import Enemy
+    from td_engine.path import Path
+    
+    bus = EventBus()
+    world = GameModel(bus)
+    
+    # Create a target enemy
+    target = Enemy(pos=Vec2(100, 100), hp=50, speed=5, path=Path([Vec2(100, 100)]))
+    world.enemies.append(target)
+    
+    # Test ProjectileFactory
+    factory1 = ProjectileFactory(world, speed=100)
+    factory1.spawn(Vec2(0, 0), target, damage=10)
+    
+    assert len(world.dynamics) == 1, "ProjectileFactory should add projectile via spawn_projectile"
+    
+    # Test CannonFactory
+    factory2 = CannonFactory(world, speed=50, radius=30)
+    factory2.spawn(Vec2(0, 0), target, damage=20)
+    
+    assert len(world.dynamics) == 2, "CannonFactory should add projectile via spawn_projectile"
+
+
+def test_spawn_projectile_telemetry_hook():
+    """Test that spawn_projectile provides a hook point for telemetry."""
+    bus = EventBus()
+    world = GameModel(bus)
+    
+    # Track calls by monkey-patching add_dynamic
+    calls = []
+    original_add = world.add_dynamic
+    
+    def tracked_add(obj):
+        calls.append(obj)
+        original_add(obj)
+    
+    world.add_dynamic = tracked_add
+    
+    # Spawn projectile
+    projectile = FakeDynamic()
+    world.spawn_projectile(projectile, tower_pos=Vec2(1, 2), target_pos=Vec2(3, 4))
+    
+    # Verify the seam was used
+    assert len(calls) == 1
+    assert calls[0] is projectile
+    assert len(world.dynamics) == 1
+
+
+def test_spawn_projectile_optional_params_are_optional():
+    """Test that all metadata parameters are truly optional."""
+    bus = EventBus()
+    world = GameModel(bus)
+    
+    projectile = FakeDynamic()
+    
+    # Should work with minimal args
+    world.spawn_projectile(projectile)
+    assert len(world.dynamics) == 1
+    
+    # Should work with partial args
+    world.spawn_projectile(FakeDynamic(), tower_pos=Vec2(1, 2))
+    assert len(world.dynamics) == 2
+    
+    world.spawn_projectile(FakeDynamic(), target_pos=Vec2(3, 4))
+    assert len(world.dynamics) == 3
+    
+    world.spawn_projectile(FakeDynamic(), metadata={"key": "value"})
+    assert len(world.dynamics) == 4

@@ -119,20 +119,33 @@ class Enemy:
         """
         Update all status effects and remove expired ones.
         
+        Applies stacking rules after update.
+        
         Args:
             dt: Time delta in seconds
         """
+        from td_engine.status import apply_stacking_rules
+        
         for effect in self.status_effects:
             effect.update(dt)
+        
+        # Remove expired effects
         self.status_effects = [e for e in self.status_effects if not e.is_expired]
+        
+        # Apply stacking rules
+        self.status_effects = apply_stacking_rules(self.status_effects)
 
     def _calculate_effective_speed(self) -> float:
         """
         Calculate speed after applying all status effect modifiers.
         
+        Slows stack multiplicatively with a minimum cap of 10% speed.
+        
         Returns:
             Effective speed (may be 0 if stunned)
         """
+        from td_engine.status import MIN_SLOW_MULTIPLIER
+        
         speed_multiplier = 1.0
         
         for effect in self.status_effects:
@@ -142,6 +155,9 @@ class Enemy:
             # Check for Stun effects (completely stops movement)
             elif type(effect).__name__ == 'Stun':
                 return 0.0
+        
+        # Enforce minimum speed cap
+        speed_multiplier = max(speed_multiplier, MIN_SLOW_MULTIPLIER)
         
         return self.speed * speed_multiplier
 

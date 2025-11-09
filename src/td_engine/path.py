@@ -75,6 +75,38 @@ class Path:
             return self.waypoints[next_idx], next_idx
         return None, next_idx
     
+    def distance_along(self, waypoint_index: int, position: Vec2) -> float:
+        """
+        Calculate the absolute distance along the path to a given position.
+        
+        This is useful for comparing enemy progress using absolute distances
+        rather than normalized progress (0.0-1.0), avoiding tie/flakiness issues.
+        
+        Args:
+            waypoint_index: Current waypoint index the entity is heading toward
+            position: Current position
+            
+        Returns:
+            Absolute distance from path start to the position (in world units)
+        """
+        if waypoint_index == 0:
+            # Before first waypoint or at very start
+            if len(self.waypoints) > 0:
+                return self.waypoints[0].distance_to(position)
+            return 0.0
+        
+        # Sum up distances to all waypoints before the current target waypoint
+        distance = 0.0
+        for i in range(min(waypoint_index - 1, len(self._segment_lengths))):
+            distance += self._segment_lengths[i]
+        
+        # Add distance from the waypoint BEFORE the target to current position
+        if waypoint_index > 0 and waypoint_index <= len(self.waypoints):
+            prev_waypoint = self.waypoints[waypoint_index - 1]
+            distance += prev_waypoint.distance_to(position)
+        
+        return distance
+    
     def __len__(self) -> int:
         """Return number of waypoints."""
         return len(self.waypoints)

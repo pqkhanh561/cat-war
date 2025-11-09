@@ -303,65 +303,29 @@ Wallet gold: 30
 
 
 # Task checklist
-[ ] TICKET-001 — Add ITargetable and ISpatialIndex protocols
+[ ] TICKET-009 — Add Path.distance_along() & use absolute distance for progress comparisons
 
-Change: create interfaces.py (or core.py) and add ITargetable with pos: Vec2, apply_damage(...), is_dead and ISpatialIndex with query_circle(center, r).
+Why: avoid tie/flakiness and support ranged targeting that uses absolute distance rather than progress.
 
-Test: tower code type-checks against ISpatialIndex.
+[ ] TICKET-010 — Add tests & enforce status effect semantics (stacking rules & caps)
 
-Acceptance: Tower constructor annotated with ISpatialIndex and projectile_factory annotated with IProjectileFactory.
+Why: prevents exploit/edge cases and clarifies expected behavior.
 
-[ ] TICKET-002 — Add Path abstraction + Enemy.progress property
+[ ] TICKET-011 — Add benchmark tests for spatial index and a simple UniformGrid stub
 
-Change: replace path: list[Vec2] usage with a Path class (support sample(t) and advance_along(distance) or next_waypoint). Add progress numeric (0..1) on Enemy.
+Why: measure breakpoints (N enemies) and provide a drop-in optimized index when needed.
 
-Test: FirstOnPath (when added) can sort by progress and prefer enemy with higher progress.
+[ ] TICKET-012 — Add event payload versioning constants & include timestamp & seed in determinism events
 
-Acceptance: Enemy exposes progress and tests pass.
+Why: future-proofing and easier replays.
 
-[ ] TICKET-003 — Make ProjectileFactory protocol & unify spawn signature
+[ ] TICKET-013 — Add GameModel.spawn_projectile() seam (optional)
 
-Change: define IProjectileFactory.spawn(origin, target, damage, **kwargs); update ProjectileFactory and CannonFactory to conform.
+Why: centralizes spawn side-effects and makes it easier to trace projectiles for telemetry.
 
-Test: Tower can accept either factory without changing its code.
+[ ] TICKET-014 — CI: add flaky-test guard & deterministic seeds
 
-Acceptance: Tower update compiles & tests for both factories pass.
-
-[ ] TICKET-004 — Add ISpatialIndex.rebuild() + change NaiveSpatialIndex to reference world via weak ref
-
-Change: add rebuild(targets) method; modify GameModel.update to call space.rebuild(self.enemies) at appropriate time. Use squared distances in query_circle.
-
-Test: query returns consistent sets before/after rebuild.
-
-Acceptance: passes spatial unit tests and performance note in code comments.
-
-[ ] TICKET-005 — Define standard Event payloads & Event names doc
-
-Change: document event topics and payload shapes in events.py (e.g., "enemy.died": {"id":str, "pos":Vec2, "bounty": int}). Add EventBus.off(topic, fn).
-
-Test: Wallet subscribes and receives expected payload.
-
-Acceptance: wallet test passes and events documented in README.
-
-[ ] TICKET-006 — Add StatusEffect system & Slow effect (basic)
-
-Change: Enemy holds list of StatusEffect objects; each update(dt) applies modifiers (e.g., speed multiplier). Implement Slow(duration, amount) that reduces speed multiplicatively and times out.
-
-Test: slowed enemy moves slower by expected factor and slow expires.
-
-Acceptance: status tests pass.
-
-[ ] TICKET-007 — Add unit tests (targeting, projectile, aoe, tower cd, cleanup)
-
-Change: add tests in tests/ covering the items listed in "Tests to add".
-
-Acceptance: pytest passes.
-
-[ ] TICKET-008 — Add docs and small README snippet describing determinism (RNG seed)
-
-Change: add IRng protocol and mention deterministic run pattern (seed, record_seed), or simply document that currently runs are deterministic if not using RNG.
-
-Acceptance: README updated.
+Why: avoid intermittent failures caused by tiny timing or float issues.
 
 ## Summary
 - **41 tests** - all passing ✓

@@ -38,7 +38,15 @@ class ProjectileFactory:
             speed=self.speed,
             damage=damage
         )
-        self.world.add_dynamic(projectile)
+        
+        # Use spawn_projectile seam for centralized telemetry
+        target_pos = getattr(target, 'pos', None)
+        self.world.spawn_projectile(
+            projectile,
+            tower_pos=origin,
+            target_pos=target_pos,
+            metadata={"type": "straight", "damage": damage, "speed": self.speed}
+        )
         return projectile
 
 
@@ -80,5 +88,13 @@ class CannonFactory:
             radius=radius,
             world_enemies=self.world.enemies
         )
-        self.world.add_dynamic(projectile)
+        
+        # Use spawn_projectile seam for centralized telemetry
+        target_pos = getattr(target, 'pos', None)
+        self.world.spawn_projectile(
+            projectile,
+            tower_pos=origin,
+            target_pos=target_pos,
+            metadata={"type": "explosive", "damage": damage, "speed": self.speed, "radius": radius}
+        )
         return projectile

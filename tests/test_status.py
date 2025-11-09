@@ -240,3 +240,124 @@ def test_stun_overrides_slow():
     
     # Enemy should not move (stun overrides slow)
     assert enemy.pos.x == 0.0
+
+
+def test_slow_minimum_cap():
+    """Test that slow effects cannot reduce speed below 10%."""
+    slow = Slow(duration=5.0, amount=0.05)  # Try to set 5%
+    # Should be capped at 0.1
+    assert slow.amount == 0.1
+
+
+def test_multiple_slows_minimum_cap():
+    """Test that multiple slows respect minimum speed cap."""
+    enemy = Enemy(
+        pos=Vec2(0, 0),
+        hp=100,
+        speed=10.0,
+        path=Path([Vec2(0, 0), Vec2(100, 0)])
+    )
+    
+    # Add multiple very strong slows
+    enemy.add_status_effect(Slow(duration=5.0, amount=0.1))
+    enemy.add_status_effect(Slow(duration=5.0, amount=0.1))
+    enemy.add_status_effect(Slow(duration=5.0, amount=0.1))
+    # 0.1 * 0.1 * 0.1 = 0.001, but should be capped at 0.1
+    
+    enemy.update(1.0)
+    
+    # Should move at 10% speed: 10 * 0.1 * 1.0 = 1.0
+    assert abs(enemy.pos.x - 1.0) < 0.1
+
+
+def test_stun_stacking_keeps_longest():
+    """Test that only the longest stun is kept."""
+    from td_engine.status import apply_stacking_rules
+    
+    stun1 = Stun(duration=2.0)
+    stun2 = Stun(duration=5.0)  # Longest
+    stun3 = Stun(duration=3.0)
+    
+    effects = apply_stacking_rules([stun1, stun2, stun3])
+    
+    # Should only have one stun
+    stuns = [e for e in effects if type(e).__name__ == 'Stun']
+    assert len(stuns) == 1
+    assert stuns[0].duration == 5.0
+
+
+def test_dot_stacking_maximum_3():
+    """Test that only top 3 DOT effects are kept."""
+    from td_engine.status import apply_stacking_rules
+    
+    dot1 = DamageOverTime(duration=5.0, damage_per_second=10.0)
+    dot2 = DamageOverTime(duration=5.0, damage_per_second=20.0)  # Strongest
+    dot3 = DamageOverTime(duration=5.0, damage_per_second=15.0)
+    dot4 = DamageOverTime(duration=5.0, damage_per_second=5.0)   # Weakest
+    dot5 = DamageOverTime(duration=5.0, damage_per_second=12.0)
+    
+    effects = apply_stacking_rules([dot1, dot2, dot3, dot4, dot5])
+    
+    # Should only have 3 DOTs
+    dots = [e for e in effects if type(e).__name__ == 'DamageOverTime']
+    assert len(dots) == 3
+    
+    # Should be the strongest 3
+    damages = sorted([d.damage_per_second for d in dots], reverse=True)
+    assert damages == [20.0, 15.0, 12.0]
+
+
+def test_dot_stacking_additive_damage():
+    """Test that multiple DOTs apply damage additively."""
+    enemy = Enemy(
+        pos=Vec2(0, 0),
+        hp=100,
+        speed=10.0,
+        path=Path([Vec2(0, 0), Vec2(100, 0)])
+    )
+    
+    # Add 3 DOT effects
+    enemy.add_status_effect(DamageOverTime(duration=5.0, damage_per_second=10.0))
+    enemy.add_status_effect(DamageOverTime(duration=5.0, damage_per_second=15.0))
+    enemy.add_status_effect(DamageOverTime(duration=5.0, damage_per_second=5.0))
+    # Total: 30 dps
+    
+    enemy.update(1.0)
+    
+    # Should take 30 damage
+    assert abs(enemy.hp - 70.0) < 0.1
+
+
+def test_mixed_effects_stacking():
+    """Test that mixed effect types all work together."""
+    from td_engine.status import apply_stacking_rules
+    
+    slow1 = Slow(duration=5.0, amount=0.5)
+    slow2 = Slow(duration=5.0, amount=0.8)
+    stun1 = Stun(duration=2.0)
+    stun2 = Stun(duration=3.0)
+    dot1 = DamageOverTime(duration=5.0, damage_per_second=10.0)
+    dot2 = DamageOverTime(duration=5.0, damage_per_second=15.0)
+    
+    effects = apply_stacking_rules([slow1, slow2, stun1, stun2, dot1, dot2])
+    
+    # Should have: 2 slows, 1 stun (longest), 2 dots
+    slows = [e for e in effects if type(e).__name__ == 'Slow']
+    stuns = [e for e in effects if type(e).__name__ == 'Stun']
+    dots = [e for e in effects if type(e).__name__ == 'DamageOverTime']
+    
+    assert len(slows) == 2
+    assert len(stuns) == 1
+    assert len(dots) == 2
+    assert stuns[0].duration == 3.0  # Longest stun
+
+
+def test_effect_type_property():
+    """Test that effects have correct effect_type property."""
+    slow = Slow(duration=5.0, amount=0.5)
+    stun = Stun(duration=2.0)
+    dot = DamageOverTime(duration=5.0, damage_per_second=10.0)
+    
+    assert slow.effect_type == "slow"
+    assert stun.effect_type == "stun"
+    assert dot.effect_type == "dot"

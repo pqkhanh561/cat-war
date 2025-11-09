@@ -2,6 +2,7 @@
 
 from typing import Protocol
 from td_engine.events import EventBus
+from td_engine.core import Vec2
 
 
 class IUpdatable(Protocol):
@@ -49,6 +50,51 @@ class GameModel:
             obj: Dynamic object to add
         """
         self.dynamics.append(obj)
+    
+    def spawn_projectile(self, projectile: IDynamic, tower_pos: Vec2 | None = None, 
+                        target_pos: Vec2 | None = None, metadata: dict | None = None) -> None:
+        """
+        Centralized seam for spawning projectiles with optional telemetry.
+        
+        This method provides a single point for:
+        - Adding projectiles to the simulation
+        - Emitting spawn events for telemetry/replay
+        - Tracking projectile creation for debugging
+        
+        Args:
+            projectile: The projectile instance to add
+            tower_pos: Optional position of the tower that spawned it
+            target_pos: Optional target position
+            metadata: Optional metadata dict for telemetry (damage, type, etc.)
+        
+        Example:
+            world.spawn_projectile(
+                projectile,
+                tower_pos=tower.pos,
+                target_pos=target.pos,
+                metadata={"damage": 10, "type": "straight"}
+            )
+        """
+        # Add to simulation
+        self.add_dynamic(projectile)
+        
+        # Optional: emit event for telemetry
+        # (Disabled by default to avoid overhead unless explicitly subscribed)
+        # Uncomment the following to enable spawn tracking:
+        # 
+        # from td_engine.events import create_event_payload, TOPIC_TOWER_SPAWN_PROJECTILE
+        # if tower_pos is not None and target_pos is not None:
+        #     payload = create_event_payload(
+        #         {
+        #             "tower_pos": tower_pos,
+        #             "target_pos": target_pos,
+        #             "projectile": projectile,
+        #             "metadata": metadata or {}
+        #         },
+        #         timestamp=getattr(self, 'time', None),
+        #         seed=getattr(self, 'seed', None)
+        #     )
+        #     self.bus.emit(TOPIC_TOWER_SPAWN_PROJECTILE, payload)
 
     def update(self, dt: float) -> None:
         """

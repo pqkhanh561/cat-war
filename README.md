@@ -259,6 +259,84 @@ def test_deterministic_simulation():
 - **Hash Randomization**: Python dict/set iteration order varies by default (use Python 3.7+ for insertion order)
 - **Float Precision**: Cross-platform may differ slightly; use tolerances in tests
 
+## Deterministic Testing (TICKET-014)
+
+The test suite is designed for deterministic, reproducible execution to prevent flaky tests.
+
+### Running Tests with Fixed Seed
+
+```bash
+# Use default seed (42)
+pytest
+
+# Use specific seed
+pytest --seed=12345
+
+# Use environment variable
+PYTEST_RANDOM_SEED=12345 pytest
+
+# Run with verbose output
+pytest -v --seed=42
+```
+
+### Available Test Fixtures
+
+The `conftest.py` provides fixtures for deterministic testing:
+
+- **`random_seed`**: Session-scoped random seed
+- **`deterministic_float_sequence`**: Reproducible float sequences
+- **`deterministic_int_sequence`**: Reproducible integer sequences
+- **`fixed_time`**: Fixed time value for time-dependent tests
+- **`dt`**: Standard delta time (1/60s @ 60 FPS)
+
+### Example Usage
+
+```python
+def test_with_randomness(random_seed):
+    """Test using deterministic randomness."""
+    import random
+    random.seed(random_seed)
+    value = random.random()
+    # This value will be the same across test runs with same seed
+    assert 0.0 <= value < 1.0
+
+def test_with_float_sequence(deterministic_float_sequence):
+    """Test with deterministic float sequence."""
+    val1 = deterministic_float_sequence()
+    val2 = deterministic_float_sequence()
+    # Different values but deterministic sequence
+    assert val1 != val2
+```
+
+### Debugging Flaky Tests
+
+If a test fails intermittently:
+
+1. Check the seed from test output: `Using random seed: X`
+2. Reproduce: `pytest --seed=X path/to/test.py::test_name`
+3. Fix non-deterministic behavior (avoid `time.time()`, use fixtures)
+4. Verify: Test with multiple seeds
+
+```bash
+for seed in 42 123 456 789; do
+    pytest --seed=$seed || exit 1
+done
+```
+
+### CI/CD Integration
+
+For GitHub Actions, GitLab CI, or Jenkins:
+
+```yaml
+# .github/workflows/test.yml
+- name: Run tests
+  run: pytest --seed=12345
+  env:
+    PYTEST_RANDOM_SEED: 12345
+```
+
+See `tests/conftest.py` for detailed documentation.
+
 ## Type Checking (Optional)
 
 Run mypy for static type analysis:

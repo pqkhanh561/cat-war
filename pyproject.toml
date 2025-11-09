@@ -31,6 +31,21 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
+# Deterministic test execution (TICKET-014)
+# Use --randomly-seed=<N> to set specific seed for reproducibility
+# Or set PYTEST_RANDOM_SEED environment variable
+addopts = """
+    -v
+    --strict-markers
+    --tb=short
+"""
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "benchmark: marks tests as benchmarks (deselect with '-m \"not benchmark\"')",
+]
+# Random seed for reproducibility (can be overridden via CLI or env var)
+# Use: pytest --randomly-seed=12345
+# Or: PYTEST_RANDOM_SEED=12345 pytest
 
 [tool.mypy]
 python_version = "3.11"
