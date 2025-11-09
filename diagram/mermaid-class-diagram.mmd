@@ -21,41 +21,117 @@ classDiagram
 
     class IDynamic {
         <<Protocol>>
-        +update(dt: float) void
         +done: bool
     }
+    
+    class ISpatialIndex {
+        <<Protocol>>
+        +query_circle(center, radius) Iterator
+    }
+    
+    class IProjectileFactory {
+        <<Protocol>>
+        +spawn(origin, target, damage, **kwargs) any
+    }
 
-    %% Event system
+    %% Event system (TICKET-012: versioning)
     class EventBus {
         -dict~str, list~ _subscribers
         +on(topic, fn) void
         +emit(topic, payload) void
+        +off(topic, fn) void
         +clear(topic) void
     }
+    
+    class EventPayload {
+        <<helper functions>>
+        +EVENT_VERSION: str
+        +TOPIC_ENEMY_DIED: str
+        +TOPIC_TOWER_SPAWN_PROJECTILE: str
+        +TOPIC_PROJECTILE_HIT: str
+        +create_event_payload(data, timestamp, seed, version) dict
+        +is_versioned_payload(payload) bool
+        +extract_event_data(payload) any
+    }
 
-    %% World management
+    %% World management (TICKET-013: spawn seam)
     class GameModel {
         +EventBus bus
         +list enemies
         +list towers
         +list dynamics
         +add_dynamic(obj) void
+        +spawn_projectile(projectile, tower_pos, target_pos, metadata) void
         +update(dt: float) void
     }
 
-    %% Entities
+    %% Path (TICKET-009: distance tracking)
+    class Path {
+        +list~Vec2~ waypoints
+        +float total_length
+        +sample_at(distance) Vec2
+        +next_waypoint(current_idx, pos) int
+        +distance_along(waypoint_idx, pos) float
+    }
+    
+    %% Entities (TICKET-010: status effects)
     class Enemy {
         +Vec2 pos
         +float hp
         +float speed
-        +list~Vec2~ path
+        +Path path
         +int waypoint
+        +list status_effects
         -bool _dead
         +callable on_death
         +update(dt) void
         +apply_damage(amount, kind) void
+        +apply_status_effect(effect) void
         +is_dead: bool
         +reached_end() bool
+        +progress: float
+        -_update_status_effects(dt) void
+        -_calculate_effective_speed() float
+    }
+    
+    %% Status Effects (TICKET-010: stacking rules)
+    class StatusEffect {
+        <<abstract>>
+        +float duration
+        +update(dt) void
+        +apply(enemy) void
+        +expired: bool
+        +effect_type: str
+    }
+    
+    class SlowEffect {
+        +float multiplier
+        +float duration
+        +update(dt) void
+        +apply(enemy) void
+        +effect_type: "slow"
+    }
+    
+    class StunEffect {
+        +float duration
+        +update(dt) void
+        +apply(enemy) void
+        +effect_type: "stun"
+    }
+    
+    class DamageOverTime {
+        +float damage_per_second
+        +float duration
+        +update(dt) void
+        +apply(enemy) void
+        +effect_type: "dot"
+    }
+    
+    class StatusEffectRules {
+        <<helper function>>
+        +apply_stacking_rules(effects) list
+        +MIN_SLOW_MULTIPLIER: float
+        +MAX_DOT_EFFECTS: int
     }
 
     class Tower {
@@ -106,10 +182,20 @@ classDiagram
         +spawn(origin, target, damage) ExplosiveProjectile
     }
 
-    %% Spatial indexing
+    %% Spatial indexing (TICKET-011: performance optimization)
     class NaiveSpatialIndex {
         +list entities
         +query_circle(center, radius) Iterator
+    }
+    
+    class UniformGrid {
+        +list entities
+        +int cell_size
+        +dict~tuple, list~ grid
+        +query_circle(center, radius) Iterator
+        +rebuild(targets) void
+        -_get_cell(pos) tuple
+        -_get_cells_in_radius(center, radius) set
     }
 
     %% Targeting strategies
@@ -129,13 +215,17 @@ classDiagram
     }
 
     %% Relationships - Protocols
+    IDynamic --|> IUpdatable : extends
     Enemy ..|> IUpdatable : implements
     Enemy ..|> IDamageable : implements
     Tower ..|> IUpdatable : implements
-    StraightProjectile ..|> IUpdatable : implements
     StraightProjectile ..|> IDynamic : implements
-    ExplosiveProjectile ..|> IUpdatable : implements
     ExplosiveProjectile ..|> IDynamic : implements
+    NaiveSpatialIndex ..|> ISpatialIndex : implements
+    UniformGrid ..|> ISpatialIndex : implements
+    ProjectileFactory ..|> IProjectileFactory : implements
+    CannonFactory ..|> IProjectileFactory : implements
+    StatusEffect ..|> IUpdatable : implements
 
     %% Relationships - Composition
     GameModel *-- EventBus : has
@@ -144,29 +234,45 @@ classDiagram
     GameModel o-- IDynamic : contains
     
     Enemy *-- Vec2 : has
+    Enemy *-- Path : has
+    Enemy o-- StatusEffect : contains
+    Path *-- Vec2 : has waypoints
+    
     Tower *-- Vec2 : has
-    Tower --> NaiveSpatialIndex : uses
+    Tower --> ISpatialIndex : uses
     Tower --> FirstFound : uses
     Tower --> Closest : uses
-    Tower --> ProjectileFactory : uses
-    Tower --> CannonFactory : uses
+    Tower --> IProjectileFactory : uses
     
     StraightProjectile *-- Vec2 : has
     StraightProjectile --> Enemy : targets
     ExplosiveProjectile *-- Vec2 : has
     ExplosiveProjectile --> Enemy : targets
     
-    ProjectileFactory --> GameModel : adds to
+    ProjectileFactory --> GameModel : spawn_projectile()
     ProjectileFactory ..> StraightProjectile : creates
-    CannonFactory --> GameModel : adds to
+    CannonFactory --> GameModel : spawn_projectile()
     CannonFactory ..> ExplosiveProjectile : creates
     
     NaiveSpatialIndex --> Enemy : queries
+    UniformGrid --> Enemy : queries (fast)
+    
+    SlowEffect --|> StatusEffect : extends
+    StunEffect --|> StatusEffect : extends
+    DamageOverTime --|> StatusEffect : extends
+    
+    StatusEffectRules --> StatusEffect : enforces stacking
+    Enemy --> StatusEffectRules : uses
     
     Wallet --> EventBus : subscribes
     Enemy --> EventBus : emits via callback
+    EventPayload --> EventBus : helpers
     
     %% Notes
-    note for GameModel "Manages game loop and entity lifecycle"
-    note for EventBus "Synchronous, deterministic pub-sub"
-    note for NaiveSpatialIndex "O(n) baseline - swap for optimized version"
+    note for GameModel "Manages game loop and entity lifecycle<br/>spawn_projectile() provides telemetry seam"
+    note for EventBus "Synchronous, deterministic pub-sub<br/>v1.1.0: timestamp & seed support"
+    note for NaiveSpatialIndex "O(n) baseline: 0.47ms per query @ 1000 enemies"
+    note for UniformGrid "O(1) optimized: 0.01ms per query @ 1000 enemies<br/>126x faster than naive"
+    note for Path "distance_along() enables precise progress tracking"
+    note for StatusEffect "Stacking rules:<br/>Slow: multiplicative, 0.1 min<br/>Stun: longest only<br/>DOT: additive, 3 max"
+    note for EventPayload "Version 1.1.0: optional timestamp/seed for replays"

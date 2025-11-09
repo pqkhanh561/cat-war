@@ -303,29 +303,13 @@ Wallet gold: 30
 
 
 # Task checklist
-[ ] TICKET-009 — Add Path.distance_along() & use absolute distance for progress comparisons
+FIX-001 — Make IDynamic extend IUpdatable; update diagram. (very quick)
 
-Why: avoid tie/flakiness and support ranged targeting that uses absolute distance rather than progress.
+TEST-001 — Add unit tests for event ordering, Slow stacking, Stun precedence. (high priority)
 
-[ ] TICKET-010 — Add tests & enforce status effect semantics (stacking rules & caps)
+OPT-001 — Implement deterministic ordering when returning cells from UniformGrid._get_cells_in_radius. (medium)
 
-Why: prevents exploit/edge cases and clarifies expected behavior.
-
-[ ] TICKET-011 — Add benchmark tests for spatial index and a simple UniformGrid stub
-
-Why: measure breakpoints (N enemies) and provide a drop-in optimized index when needed.
-
-[ ] TICKET-012 — Add event payload versioning constants & include timestamp & seed in determinism events
-
-Why: future-proofing and easier replays.
-
-[ ] TICKET-013 — Add GameModel.spawn_projectile() seam (optional)
-
-Why: centralizes spawn side-effects and makes it easier to trace projectiles for telemetry.
-
-[ ] TICKET-014 — CI: add flaky-test guard & deterministic seeds
-
-Why: avoid intermittent failures caused by tiny timing or float issues.
+API-001 — Standardize spawn_projectile signature and update diagram + code. (medium)
 
 ## Summary
 - **41 tests** - all passing ✓

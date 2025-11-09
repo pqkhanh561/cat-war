@@ -129,18 +129,21 @@ class UniformGrid:
         cell_y = int(pos.y / self.cell_size)
         return (cell_x, cell_y)
 
-    def _get_cells_in_radius(self, center: Vec2, radius: float) -> set[tuple[int, int]]:
+    def _get_cells_in_radius(self, center: Vec2, radius: float) -> list[tuple[int, int]]:
         """
         Get all grid cells that intersect with query circle.
+        
+        Returns cells in deterministic order (sorted by x, then y) to ensure
+        consistent query results across runs.
         
         Args:
             center: Center of query circle
             radius: Radius of query circle
             
         Returns:
-            Set of cell coordinates to check
+            Sorted list of cell coordinates to check
         """
-        cells = set()
+        cells = []
         
         # Calculate bounding box of the circle
         min_x = int((center.x - radius) / self.cell_size)
@@ -148,11 +151,12 @@ class UniformGrid:
         min_y = int((center.y - radius) / self.cell_size)
         max_y = int((center.y + radius) / self.cell_size)
         
-        # Add all cells in bounding box
+        # Add all cells in bounding box in deterministic order
         for cell_x in range(min_x, max_x + 1):
             for cell_y in range(min_y, max_y + 1):
-                cells.add((cell_x, cell_y))
+                cells.append((cell_x, cell_y))
         
+        # Already in sorted order due to nested loops, but explicit for clarity
         return cells
 
     def query_circle(self, center: Vec2, radius: float) -> Iterator[Any]:

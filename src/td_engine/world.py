@@ -11,11 +11,12 @@ class IUpdatable(Protocol):
         ...
 
 
-class IDynamic(Protocol):
-    """Protocol for dynamic objects that can be removed."""
-    def update(self, dt: float) -> None:
-        ...
+class IDynamic(IUpdatable, Protocol):
+    """
+    Protocol for dynamic objects that can be removed.
     
+    Inherits update(dt) from IUpdatable and adds done property.
+    """
     @property
     def done(self) -> bool:
         """Return True if this dynamic should be removed."""
