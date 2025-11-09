@@ -39,6 +39,7 @@ from td_engine.projectiles import StraightProjectile
 from td_engine.waves import WaveScheduler, SpawnEvent
 from td_engine.world import GameModel
 from td_engine.wallet import Wallet
+from td_engine.sprite_loader import EnemySpriteManager
 
 
 # Visual constants
@@ -119,6 +120,13 @@ class KingdomRushVisual(arcade.Window):
         self.camera_y = 0
         self.paused = False
         
+        # Sprite manager
+        sprites_path = Path("assets/graphics/sprites")
+        self.sprite_manager = EnemySpriteManager(sprites_path) if sprites_path.exists() else None
+        
+        # Sprite list for efficient batch rendering
+        self.enemy_sprites = arcade.SpriteList()
+        
         # Stats
         self.enemies_spawned = 0
         self.enemies_killed = 0
@@ -127,6 +135,9 @@ class KingdomRushVisual(arcade.Window):
     
     def setup(self):
         """Set up the game."""
+        # Clear sprite list
+        self.enemy_sprites.clear()
+        
         # Load level data
         self.map_data, waves_data, self.enemy_defs = load_level_data(self.level_id)
         
@@ -223,6 +234,24 @@ class KingdomRushVisual(arcade.Window):
         enemy.gold_reward = enemy_def["gold_reward"]
         enemy.max_hp = enemy_def["hp"]
         
+        # Attach sprite if available
+        if self.sprite_manager:
+            try:
+                sprite = self.sprite_manager.create_animated_sprite(enemy_type)
+                if sprite:
+                    sprite.center_x = enemy.pos.x
+                    sprite.center_y = enemy.pos.y
+                    enemy.arcade_sprite = sprite
+                    enemy.animation_frame = 0.0
+                    self.enemy_sprites.append(sprite)
+                else:
+                    enemy.arcade_sprite = None
+            except Exception as e:
+                print(f"Warning: Could not load sprite for {enemy_type}: {e}")
+                enemy.arcade_sprite = None
+        else:
+            enemy.arcade_sprite = None
+        
         self.world.enemies.append(enemy)
         self.enemies_spawned += 1
     
@@ -286,17 +315,42 @@ class KingdomRushVisual(arcade.Window):
     
     def draw_enemies(self):
         """Draw all enemies."""
+        # Update sprite positions first
         for enemy in self.world.enemies:
-            # Enemy circle
-            color = arcade.color.RED if enemy.hp < enemy.max_hp * 0.3 else arcade.color.DARK_RED
-            arcade.draw_circle_filled(
-                enemy.pos.x,
-                enemy.pos.y,
-                15,
-                color
-            )
+            if hasattr(enemy, 'arcade_sprite') and enemy.arcade_sprite:
+                sprite = enemy.arcade_sprite
+                # Apply sprite offset for correct positioning (trimmed sprites)
+                # Get offset from frames_with_offset using current texture index
+                offset_x = 0
+                offset_y = 0
+                if hasattr(sprite, 'frames_with_offset') and hasattr(enemy, 'animation_frame'):
+                    frames = sprite.frames_with_offset
+                    if len(frames) > 0:
+                        frame_index = int(enemy.animation_frame) % len(frames)
+                        frame_with_offset = frames[frame_index]
+                        # Use scale_x and scale_y instead of scale tuple
+                        offset_x = frame_with_offset.offset_x * sprite.scale_x
+                        offset_y = frame_with_offset.offset_y * sprite.scale_y
+                
+                sprite.center_x = enemy.pos.x + offset_x
+                sprite.center_y = enemy.pos.y + offset_y
+        
+        # Draw all sprites at once (efficient batch rendering)
+        self.enemy_sprites.draw()
+        
+        # Draw circles for enemies without sprites and HP bars
+        for enemy in self.world.enemies:
+            if not (hasattr(enemy, 'arcade_sprite') and enemy.arcade_sprite):
+                # Fallback: Enemy circle
+                color = arcade.color.RED if enemy.hp < enemy.max_hp * 0.3 else arcade.color.DARK_RED
+                arcade.draw_circle_filled(
+                    enemy.pos.x,
+                    enemy.pos.y,
+                    15,
+                    color
+                )
             
-            # HP bar
+            # HP bar (always draw)
             hp_percent = enemy.hp / enemy.max_hp
             bar_width = 30
             bar_height = 4
@@ -473,6 +527,15 @@ class KingdomRushVisual(arcade.Window):
         for enemy in self.world.enemies:
             enemy.update(delta_time)
             
+            # Update sprite animation
+            if hasattr(enemy, 'arcade_sprite') and enemy.arcade_sprite:
+                sprite = enemy.arcade_sprite
+                if len(sprite.textures) > 0:
+                    # Advance animation frame (10 fps)
+                    enemy.animation_frame += delta_time * 10
+                    frame_index = int(enemy.animation_frame) % len(sprite.textures)
+                    sprite.texture = sprite.textures[frame_index]
+            
             # Check if enemy leaked
             if enemy.progress >= 1.0 and not enemy.is_dead:
                 self.world.lives -= 1
@@ -486,6 +549,11 @@ class KingdomRushVisual(arcade.Window):
                 })
         
         # Clean up dead enemies
+        for enemy in self.world.enemies:
+            if enemy.is_dead and hasattr(enemy, 'arcade_sprite') and enemy.arcade_sprite:
+                # Remove sprite from sprite list
+                enemy.arcade_sprite.remove_from_sprite_lists()
+        
         self.world.enemies = [e for e in self.world.enemies if not e.is_dead]
         
         # Clean up done dynamics
