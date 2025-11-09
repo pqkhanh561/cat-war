@@ -1,6 +1,7 @@
 """Minimal demo showing basic tower defense simulation."""
 
 from td_engine.core import Vec2
+from td_engine.path import Path
 from td_engine.events import EventBus
 from td_engine.world import GameModel
 from td_engine.enemy import Enemy
@@ -21,7 +22,7 @@ def main():
     wallet = Wallet(bus, gold_per_kill=10)
     
     # Create path
-    path = [Vec2(0, 100), Vec2(100, 100), Vec2(100, 0)]
+    path = Path([Vec2(0, 100), Vec2(100, 100), Vec2(100, 0)])
     
     # Create enemy with death callback
     enemy = Enemy(

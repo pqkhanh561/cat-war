@@ -4,11 +4,12 @@ import pytest
 from td_engine.projectiles import StraightProjectile, ExplosiveProjectile
 from td_engine.enemy import Enemy
 from td_engine.core import Vec2
+from td_engine.path import Path
 
 
 def test_straight_projectile_hits_target():
     """Test that straight projectile moves and damages target."""
-    enemy = Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=[Vec2(20, 0)])
+    enemy = Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=Path([Vec2(20, 0)]))
     projectile = StraightProjectile(
         pos=Vec2(0, 0),
         target=enemy,
@@ -32,7 +33,7 @@ def test_straight_projectile_hits_target():
 
 def test_straight_projectile_one_shot_hit():
     """Test projectile that reaches target in single update."""
-    enemy = Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=[Vec2(5, 0)])
+    enemy = Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=Path([Vec2(5, 0)]))
     projectile = StraightProjectile(
         pos=Vec2(0, 0),
         target=enemy,
@@ -48,7 +49,7 @@ def test_straight_projectile_one_shot_hit():
 
 def test_straight_projectile_target_dies():
     """Test projectile marks done if target dies."""
-    enemy = Enemy(pos=Vec2(10, 0), hp=10, speed=5, path=[Vec2(10, 0)])
+    enemy = Enemy(pos=Vec2(10, 0), hp=10, speed=5, path=Path([Vec2(10, 0)]))
     projectile = StraightProjectile(
         pos=Vec2(0, 0),
         target=enemy,
@@ -67,9 +68,9 @@ def test_straight_projectile_target_dies():
 def test_explosive_projectile_aoe_damage():
     """Test explosive projectile deals AoE damage."""
     enemies = [
-        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)]),
-        Enemy(pos=Vec2(13, 0), hp=100, speed=5, path=[Vec2(13, 0)]),
-        Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=[Vec2(20, 0)]),
+        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)])),
+        Enemy(pos=Vec2(13, 0), hp=100, speed=5, path=Path([Vec2(13, 0)])),
+        Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=Path([Vec2(20, 0)])),
     ]
     
     projectile = ExplosiveProjectile(
@@ -96,8 +97,8 @@ def test_explosive_projectile_aoe_damage():
 def test_explosive_projectile_ignores_dead():
     """Test explosive projectile doesn't damage dead enemies."""
     enemies = [
-        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)]),
-        Enemy(pos=Vec2(12, 0), hp=10, speed=5, path=[Vec2(12, 0)]),
+        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)])),
+        Enemy(pos=Vec2(12, 0), hp=10, speed=5, path=Path([Vec2(12, 0)])),
     ]
     
     # Kill second enemy
@@ -122,7 +123,7 @@ def test_explosive_projectile_ignores_dead():
 
 def test_explosive_projectile_target_dies_early():
     """Test explosive projectile stops if target dies."""
-    enemy = Enemy(pos=Vec2(10, 0), hp=10, speed=5, path=[Vec2(10, 0)])
+    enemy = Enemy(pos=Vec2(10, 0), hp=10, speed=5, path=Path([Vec2(10, 0)]))
     projectile = ExplosiveProjectile(
         pos=Vec2(0, 0),
         target=enemy,

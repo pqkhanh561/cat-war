@@ -61,16 +61,22 @@ class GameModel:
         for enemy in self.enemies:
             enemy.update(dt)
         
-        # Update towers
+        # Clean up dead enemies
+        self.enemies = [e for e in self.enemies if not e.is_dead]
+        
+        # Update spatial indices (after enemy cleanup)
+        # Note: Towers hold references to spatial indices and should rebuild them
+        for tower in self.towers:
+            if hasattr(tower.space, 'rebuild'):
+                tower.space.rebuild(self.enemies)
+        
+        # Update towers (after spatial index rebuild)
         for tower in self.towers:
             tower.update(dt)
         
         # Update dynamics
         for dynamic in self.dynamics:
             dynamic.update(dt)
-        
-        # Clean up dead enemies
-        self.enemies = [e for e in self.enemies if not e.is_dead]
         
         # Clean up done dynamics
         self.dynamics = [d for d in self.dynamics if not d.done]

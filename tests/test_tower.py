@@ -3,6 +3,7 @@
 import pytest
 from td_engine.tower import Tower
 from td_engine.core import Vec2
+from td_engine.path import Path
 from td_engine.enemy import Enemy
 
 
@@ -39,7 +40,7 @@ class FakeProjectileFactory:
 
 def test_tower_cooldown():
     """Test that tower respects fire rate cooldown."""
-    enemy = Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)])
+    enemy = Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)]))
     
     targeter = FakeTargeter(target=enemy)
     space = FakeSpatialIndex(results=[enemy])
@@ -92,7 +93,7 @@ def test_tower_no_target():
 
 def test_tower_spawn_parameters():
     """Test tower passes correct parameters to factory."""
-    enemy = Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)])
+    enemy = Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)]))
     
     targeter = FakeTargeter(target=enemy)
     space = FakeSpatialIndex(results=[enemy])
@@ -119,7 +120,7 @@ def test_tower_spawn_parameters():
 
 def test_tower_queries_spatial_index():
     """Test tower queries spatial index correctly."""
-    enemy = Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)])
+    enemy = Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)]))
     
     targeter = FakeTargeter(target=enemy)
     space = FakeSpatialIndex(results=[enemy])

@@ -1,6 +1,7 @@
 """Demo showing projectiles: straight (archer) and explosive (cannon)."""
 
 from td_engine.core import Vec2
+from td_engine.path import Path
 from td_engine.events import EventBus
 from td_engine.world import GameModel
 from td_engine.enemy import Enemy
@@ -21,9 +22,9 @@ def main():
     wallet = Wallet(bus, gold_per_kill=15)
     
     # Create paths
-    path1 = [Vec2(0, 50), Vec2(200, 50)]
-    path2 = [Vec2(0, 100), Vec2(200, 100)]
-    path3 = [Vec2(0, 150), Vec2(200, 150)]
+    path1 = Path([Vec2(0, 50), Vec2(200, 50)])
+    path2 = Path([Vec2(0, 100), Vec2(200, 100)])
+    path3 = Path([Vec2(0, 150), Vec2(200, 150)])
     
     # Create enemies
     enemies_data = [

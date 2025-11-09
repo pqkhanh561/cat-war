@@ -157,6 +157,108 @@ enemy.on_death = lambda e: bus.emit("enemy.died", e)
 wallet = Wallet(bus)  # Subscribes internally
 ```
 
+## Determinism & Reproducibility
+
+The engine is **fully deterministic** when no external randomness is used. Given the same initial state and inputs, simulations will produce identical results every time.
+
+### Why Determinism Matters
+
+- **Testing**: Assert exact expected outcomes in tests
+- **Debugging**: Reproduce bugs reliably with fixed seeds
+- **Replays**: Record inputs, replay exact game
+- **Multiplayer**: Lock-step networking with replay/rewind
+
+### Deterministic Properties
+
+1. **Update Order**: Entities update in consistent order (enemies → towers → projectiles)
+2. **Event Delivery**: Events delivered synchronously in subscription order
+3. **Float Precision**: Same float operations produce same results
+4. **No Hidden State**: All state is explicit and inspectable
+
+### Using Random Numbers
+
+Currently, the engine does not use random numbers. If you need randomness:
+
+#### Pattern 1: Explicit RNG with Seed
+
+```python
+import random
+
+# Set seed for reproducible "randomness"
+rng = random.Random(42)
+
+# Use rng for all random operations
+damage = rng.uniform(25, 35)
+hit = rng.random() < 0.8  # 80% hit chance
+```
+
+#### Pattern 2: RNG Protocol (Future)
+
+```python
+from typing import Protocol
+
+class IRng(Protocol):
+    """Protocol for random number generation."""
+    def random(self) -> float:
+        """Return random float in [0, 1)."""
+        ...
+    
+    def randint(self, a: int, b: int) -> int:
+        """Return random int in [a, b]."""
+        ...
+
+# Usage
+rng = random.Random(seed=12345)
+tower = Tower(..., rng=rng)
+```
+
+### Recording & Replay Example
+
+```python
+# Record inputs and seed
+recording = {
+    "seed": 42,
+    "initial_state": serialize_world(world),
+    "inputs": [
+        {"t": 1.5, "action": "spawn_enemy", "pos": [10, 0]},
+        {"t": 3.0, "action": "build_tower", "pos": [50, 50]},
+    ]
+}
+
+# Replay: reconstruct world, apply inputs at same times
+world = deserialize_world(recording["initial_state"])
+random.seed(recording["seed"])
+for input in recording["inputs"]:
+    world.update_until(input["t"])
+    apply_input(world, input)
+```
+
+### Testing Determinism
+
+```python
+def test_deterministic_simulation():
+    """Verify two runs produce identical results."""
+    # Run 1
+    world1 = create_world(seed=42)
+    for _ in range(100):
+        world1.update(0.1)
+    state1 = capture_state(world1)
+    
+    # Run 2
+    world2 = create_world(seed=42)
+    for _ in range(100):
+        world2.update(0.1)
+    state2 = capture_state(world2)
+    
+    assert state1 == state2  # Exact match
+```
+
+### Caveats
+
+- **System Time**: Don't use `time.time()` or `datetime.now()` in simulation
+- **Hash Randomization**: Python dict/set iteration order varies by default (use Python 3.7+ for insertion order)
+- **Float Precision**: Cross-platform may differ slightly; use tolerances in tests
+
 ## Type Checking (Optional)
 
 Run mypy for static type analysis:

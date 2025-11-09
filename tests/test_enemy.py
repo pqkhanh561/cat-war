@@ -3,11 +3,12 @@
 import pytest
 from td_engine.enemy import Enemy
 from td_engine.core import Vec2
+from td_engine.path import Path
 
 
 def test_enemy_movement():
     """Test that enemy moves along waypoints."""
-    path = [Vec2(0, 0), Vec2(10, 0), Vec2(10, 10)]
+    path = Path([Vec2(0, 0), Vec2(10, 0), Vec2(10, 10)])
     enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=path)
     
     # Should be targeting first waypoint
@@ -24,7 +25,7 @@ def test_enemy_movement():
 
 def test_enemy_partial_movement():
     """Test enemy moves partway to waypoint."""
-    path = [Vec2(0, 0), Vec2(10, 0)]
+    path = Path([Vec2(0, 0), Vec2(10, 0)])
     enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=path)
     
     # Move for 1 second = 5 units
@@ -38,7 +39,7 @@ def test_enemy_partial_movement():
 
 def test_enemy_damage():
     """Test enemy takes damage correctly."""
-    enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=[Vec2(0, 0)])
+    enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0)]))
     
     assert not enemy.is_dead
     
@@ -62,7 +63,7 @@ def test_enemy_death_callback():
         pos=Vec2(0, 0),
         hp=50,
         speed=5,
-        path=[Vec2(0, 0)],
+        path=Path([Vec2(0, 0)]),
         on_death=handle_death
     )
     
@@ -75,7 +76,7 @@ def test_enemy_death_callback():
 
 def test_enemy_no_movement_when_dead():
     """Test that dead enemies don't move."""
-    path = [Vec2(0, 0), Vec2(10, 0)]
+    path = Path([Vec2(0, 0), Vec2(10, 0)])
     enemy = Enemy(pos=Vec2(0, 0), hp=10, speed=5, path=path)
     
     enemy.apply_damage(20)
@@ -91,7 +92,7 @@ def test_enemy_no_movement_when_dead():
 
 def test_enemy_reached_end():
     """Test enemy reaching end of path."""
-    path = [Vec2(0, 0), Vec2(5, 0)]
+    path = Path([Vec2(0, 0), Vec2(5, 0)])
     enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=10, path=path)
     
     assert not enemy.reached_end()

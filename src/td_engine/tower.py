@@ -1,25 +1,13 @@
 """Tower entity that targets and attacks enemies."""
 
 from dataclasses import dataclass, field
-from typing import Any, Protocol
-from td_engine.core import Vec2
+from typing import Any
+from td_engine.core import Vec2, ISpatialIndex, IProjectileFactory
 
 
-class ProjectileFactory(Protocol):
-    """Protocol for projectile factories."""
-    def spawn(self, origin: Vec2, target: Any, damage: float, **kwargs) -> Any:
-        ...
-
-
-class Targeter(Protocol):
-    """Protocol for targeting strategies."""
+class Targeter:
+    """Protocol for targeting strategies (duck-typed)."""
     def pick(self, origin: Vec2, radius: float, candidates: Any) -> Any:
-        ...
-
-
-class SpatialIndex(Protocol):
-    """Protocol for spatial indices."""
-    def query_circle(self, center: Vec2, radius: float) -> Any:
         ...
 
 
@@ -35,8 +23,8 @@ class Tower:
     fire_rate: float  # shots per second
     damage: float
     targeter: Targeter
-    space: SpatialIndex
-    projectile_factory: ProjectileFactory
+    space: ISpatialIndex
+    projectile_factory: IProjectileFactory
     _cd: float = field(default=0.0, init=False)
 
     def update(self, dt: float) -> None:

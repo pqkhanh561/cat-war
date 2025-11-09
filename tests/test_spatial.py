@@ -4,14 +4,15 @@ import pytest
 from td_engine.spatial import NaiveSpatialIndex
 from td_engine.enemy import Enemy
 from td_engine.core import Vec2
+from td_engine.path import Path
 
 
 def test_spatial_query_circle_finds_in_range():
     """Test that query_circle finds entities within radius."""
     enemies = [
-        Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=[Vec2(0, 0)]),
-        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=[Vec2(5, 0)]),
-        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)]),
+        Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0)])),
+        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=Path([Vec2(5, 0)])),
+        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)])),
     ]
     
     index = NaiveSpatialIndex(enemies)
@@ -26,8 +27,8 @@ def test_spatial_query_circle_finds_in_range():
 def test_spatial_query_circle_excludes_out_of_range():
     """Test that query_circle excludes entities outside radius."""
     enemies = [
-        Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=[Vec2(0, 0)]),
-        Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=[Vec2(20, 0)]),
+        Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0)])),
+        Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=Path([Vec2(20, 0)])),
     ]
     
     index = NaiveSpatialIndex(enemies)
@@ -41,8 +42,8 @@ def test_spatial_query_circle_excludes_out_of_range():
 def test_spatial_query_circle_excludes_dead():
     """Test that query_circle excludes dead entities."""
     enemies = [
-        Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=[Vec2(0, 0)]),
-        Enemy(pos=Vec2(1, 0), hp=10, speed=5, path=[Vec2(1, 0)]),
+        Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0)])),
+        Enemy(pos=Vec2(1, 0), hp=10, speed=5, path=Path([Vec2(1, 0)])),
     ]
     
     # Kill second enemy
@@ -67,7 +68,7 @@ def test_spatial_query_circle_empty():
 def test_spatial_query_circle_exact_radius():
     """Test query_circle with entity exactly at radius."""
     enemies = [
-        Enemy(pos=Vec2(3, 4), hp=100, speed=5, path=[Vec2(3, 4)]),  # Distance = 5
+        Enemy(pos=Vec2(3, 4), hp=100, speed=5, path=Path([Vec2(3, 4)])),  # Distance = 5
     ]
     
     index = NaiveSpatialIndex(enemies)

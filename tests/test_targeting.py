@@ -4,14 +4,15 @@ import pytest
 from td_engine.targeting import FirstFound, Closest
 from td_engine.enemy import Enemy
 from td_engine.core import Vec2
+from td_engine.path import Path
 
 
 def test_first_found_returns_first():
     """Test FirstFound returns first candidate."""
     enemies = [
-        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)]),
-        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=[Vec2(5, 0)]),
-        Enemy(pos=Vec2(1, 0), hp=100, speed=5, path=[Vec2(1, 0)]),
+        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)])),
+        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=Path([Vec2(5, 0)])),
+        Enemy(pos=Vec2(1, 0), hp=100, speed=5, path=Path([Vec2(1, 0)])),
     ]
     
     strategy = FirstFound()
@@ -32,9 +33,9 @@ def test_first_found_returns_none_when_empty():
 def test_closest_returns_nearest():
     """Test Closest returns nearest candidate."""
     enemies = [
-        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=[Vec2(10, 0)]),
-        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=[Vec2(5, 0)]),
-        Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=[Vec2(20, 0)]),
+        Enemy(pos=Vec2(10, 0), hp=100, speed=5, path=Path([Vec2(10, 0)])),
+        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=Path([Vec2(5, 0)])),
+        Enemy(pos=Vec2(20, 0), hp=100, speed=5, path=Path([Vec2(20, 0)])),
     ]
     
     strategy = Closest()
@@ -55,8 +56,8 @@ def test_closest_returns_none_when_empty():
 def test_closest_picks_from_multiple_same_distance():
     """Test Closest picks deterministically when distances are equal."""
     enemies = [
-        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=[Vec2(5, 0)]),
-        Enemy(pos=Vec2(0, 5), hp=100, speed=5, path=[Vec2(0, 5)]),
+        Enemy(pos=Vec2(5, 0), hp=100, speed=5, path=Path([Vec2(5, 0)])),
+        Enemy(pos=Vec2(0, 5), hp=100, speed=5, path=Path([Vec2(0, 5)])),
     ]
     
     strategy = Closest()

@@ -303,65 +303,65 @@ Wallet gold: 30
 
 
 # Task checklist
-[x] TICKET-001 — create package skeleton, pyproject.toml, basic CI stub.
-    ✓ Created pyproject.toml, .gitignore, src/td_engine package, tests/ directory
-    ✓ Installed pytest and mypy as dev dependencies
-    ✓ Package installed in editable mode
+[ ] TICKET-001 — Add ITargetable and ISpatialIndex protocols
 
-[x] TICKET-002 — implement core Vec2 + Protocols + tests.
-    ✓ Vec2 with add, distance_to, direction_to, operators
-    ✓ IUpdatable and IDamageable protocols
-    ✓ 4 passing tests
+Change: create interfaces.py (or core.py) and add ITargetable with pos: Vec2, apply_damage(...), is_dead and ISpatialIndex with query_circle(center, r).
 
-[x] TICKET-003 — implement EventBus + tests.
-    ✓ Synchronous, deterministic pub-sub
-    ✓ on(topic, fn) and emit(topic, payload)
-    ✓ 6 passing tests
+Test: tower code type-checks against ISpatialIndex.
 
-[x] TICKET-004 — implement Enemy + tests + on_death hook.
-    ✓ Pathfinding with waypoints
-    ✓ HP, damage, death callback
-    ✓ 6 passing tests
+Acceptance: Tower constructor annotated with ISpatialIndex and projectile_factory annotated with IProjectileFactory.
 
-[x] TICKET-005 — implement GameModel + tests.
-    ✓ Update loop for enemies, towers, dynamics
-    ✓ Automatic cleanup of dead/done entities
-    ✓ 5 passing tests
+[ ] TICKET-002 — Add Path abstraction + Enemy.progress property
 
-[x] TICKET-006 — implement NaiveSpatialIndex + tests.
-    ✓ query_circle for efficient targeting
-    ✓ Filters dead enemies
-    ✓ 5 passing tests
+Change: replace path: list[Vec2] usage with a Path class (support sample(t) and advance_along(distance) or next_waypoint). Add progress numeric (0..1) on Enemy.
 
-[x] TICKET-007 — implement targeting strategies + tests.
-    ✓ FirstFound and Closest strategies
-    ✓ Strategy pattern for extensibility
-    ✓ 5 passing tests
+Test: FirstOnPath (when added) can sort by progress and prefer enemy with higher progress.
 
-[x] TICKET-008 — implement Tower + tests with fake projectile factory.
-    ✓ Cooldown system
-    ✓ Targeting and projectile spawning
-    ✓ 4 passing tests
+Acceptance: Enemy exposes progress and tests pass.
 
-[x] TICKET-009 — implement StraightProjectile/ProjectileFactory + tests.
-    ✓ Single-target projectiles
-    ✓ Factory pattern for creation
-    ✓ 3 passing tests
+[ ] TICKET-003 — Make ProjectileFactory protocol & unify spawn signature
 
-[x] TICKET-010 — implement ExplosiveProjectile/CannonFactory + demo.
-    ✓ AoE damage projectiles
-    ✓ CannonFactory with radius parameter
-    ✓ 3 passing tests
+Change: define IProjectileFactory.spawn(origin, target, damage, **kwargs); update ProjectileFactory and CannonFactory to conform.
 
-[x] TICKET-011 — implement Wallet + demo wiring.
-    ✓ Event-driven gold tracking
-    ✓ Enemy death → gold increment
-    ✓ Both demos functional
+Test: Tower can accept either factory without changing its code.
 
-[x] TICKET-012 — docs + mermaid.
-    ✓ Comprehensive README with architecture
-    ✓ Mermaid class diagram
-    ✓ Usage examples and extension guide
+Acceptance: Tower update compiles & tests for both factories pass.
+
+[ ] TICKET-004 — Add ISpatialIndex.rebuild() + change NaiveSpatialIndex to reference world via weak ref
+
+Change: add rebuild(targets) method; modify GameModel.update to call space.rebuild(self.enemies) at appropriate time. Use squared distances in query_circle.
+
+Test: query returns consistent sets before/after rebuild.
+
+Acceptance: passes spatial unit tests and performance note in code comments.
+
+[ ] TICKET-005 — Define standard Event payloads & Event names doc
+
+Change: document event topics and payload shapes in events.py (e.g., "enemy.died": {"id":str, "pos":Vec2, "bounty": int}). Add EventBus.off(topic, fn).
+
+Test: Wallet subscribes and receives expected payload.
+
+Acceptance: wallet test passes and events documented in README.
+
+[ ] TICKET-006 — Add StatusEffect system & Slow effect (basic)
+
+Change: Enemy holds list of StatusEffect objects; each update(dt) applies modifiers (e.g., speed multiplier). Implement Slow(duration, amount) that reduces speed multiplicatively and times out.
+
+Test: slowed enemy moves slower by expected factor and slow expires.
+
+Acceptance: status tests pass.
+
+[ ] TICKET-007 — Add unit tests (targeting, projectile, aoe, tower cd, cleanup)
+
+Change: add tests in tests/ covering the items listed in "Tests to add".
+
+Acceptance: pytest passes.
+
+[ ] TICKET-008 — Add docs and small README snippet describing determinism (RNG seed)
+
+Change: add IRng protocol and mention deterministic run pattern (seed, record_seed), or simply document that currently runs are deterministic if not using RNG.
+
+Acceptance: README updated.
 
 ## Summary
 - **41 tests** - all passing ✓

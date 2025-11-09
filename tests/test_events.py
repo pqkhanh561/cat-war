@@ -84,3 +84,54 @@ def test_event_bus_clear_all():
     bus.emit("topic2", "y")
     
     assert len(received) == 0
+
+
+def test_event_bus_off():
+    """Test unsubscribing from a topic."""
+    bus = EventBus()
+    received = []
+    
+    def handler(payload):
+        received.append(payload)
+    
+    bus.on("test.off", handler)
+    bus.emit("test.off", "first")
+    
+    bus.off("test.off", handler)
+    bus.emit("test.off", "second")
+    
+    # Should only receive the first emission
+    assert len(received) == 1
+    assert received[0] == "first"
+
+
+def test_event_bus_off_not_subscribed():
+    """Test that off() raises ValueError if handler not subscribed."""
+    bus = EventBus()
+    
+    def handler(payload):
+        pass
+    
+    with pytest.raises(ValueError, match="not subscribed"):
+        bus.off("nonexistent", handler)
+
+
+def test_event_bus_off_multiple_handlers():
+    """Test unsubscribing one handler doesn't affect others."""
+    bus = EventBus()
+    results = []
+    
+    def handler1(payload):
+        results.append("h1")
+    
+    def handler2(payload):
+        results.append("h2")
+    
+    bus.on("multi", handler1)
+    bus.on("multi", handler2)
+    
+    bus.off("multi", handler1)
+    bus.emit("multi", None)
+    
+    # Only handler2 should receive the event
+    assert results == ["h2"]

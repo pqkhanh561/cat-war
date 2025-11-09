@@ -1,7 +1,7 @@
 """Core types and interfaces for the TD engine."""
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, Iterator, Any
 import math
 
 
@@ -61,4 +61,67 @@ class IDamageable(Protocol):
     @property
     def is_dead(self) -> bool:
         """Return True if this object is dead/destroyed."""
+        ...
+
+
+class ITargetable(Protocol):
+    """Protocol for entities that can be targeted by towers."""
+    
+    @property
+    def pos(self) -> Vec2:
+        """Position of the targetable entity."""
+        ...
+    
+    def apply_damage(self, amount: float, kind: str = "physical") -> None:
+        """Apply damage to this targetable."""
+        ...
+    
+    @property
+    def is_dead(self) -> bool:
+        """Return True if this targetable is dead."""
+        ...
+
+
+class ISpatialIndex(Protocol):
+    """Protocol for spatial indexing structures."""
+    
+    def query_circle(self, center: Vec2, radius: float) -> Iterator[Any]:
+        """
+        Query entities within a circular region.
+        
+        Args:
+            center: Center point of query circle
+            radius: Radius of query circle
+            
+        Returns:
+            Iterator of entities within the circle
+        """
+        ...
+    
+    def rebuild(self, targets: list) -> None:
+        """
+        Rebuild the spatial index with new targets.
+        
+        Args:
+            targets: New list of entities to index
+        """
+        ...
+
+
+class IProjectileFactory(Protocol):
+    """Protocol for projectile factories."""
+    
+    def spawn(self, origin: Vec2, target: Any, damage: float, **kwargs) -> Any:
+        """
+        Spawn a projectile.
+        
+        Args:
+            origin: Starting position
+            target: Target entity
+            damage: Damage to deal
+            **kwargs: Additional parameters
+            
+        Returns:
+            Created projectile
+        """
         ...

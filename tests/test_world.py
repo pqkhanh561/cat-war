@@ -5,12 +5,20 @@ from td_engine.world import GameModel
 from td_engine.events import EventBus
 from td_engine.enemy import Enemy
 from td_engine.core import Vec2
+from td_engine.path import Path
+
+
+class FakeSpatialIndex:
+    """Fake spatial index for testing."""
+    def rebuild(self, targets):
+        pass
 
 
 class FakeTower:
     """Fake tower for testing."""
     def __init__(self):
         self.update_count = 0
+        self.space = FakeSpatialIndex()
     
     def update(self, dt):
         self.update_count += 1
@@ -46,7 +54,7 @@ def test_world_update_calls_entity_updates():
     bus = EventBus()
     world = GameModel(bus)
     
-    enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=[Vec2(0, 0), Vec2(10, 0)])
+    enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0), Vec2(10, 0)]))
     tower = FakeTower()
     dynamic = FakeDynamic()
     
@@ -65,8 +73,8 @@ def test_world_cleanup_dead_enemies():
     bus = EventBus()
     world = GameModel(bus)
     
-    alive_enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=[Vec2(0, 0)])
-    dead_enemy = Enemy(pos=Vec2(5, 5), hp=10, speed=5, path=[Vec2(5, 5)])
+    alive_enemy = Enemy(pos=Vec2(0, 0), hp=100, speed=5, path=Path([Vec2(0, 0)]))
+    dead_enemy = Enemy(pos=Vec2(5, 5), hp=10, speed=5, path=Path([Vec2(5, 5)]))
     
     world.enemies.append(alive_enemy)
     world.enemies.append(dead_enemy)
