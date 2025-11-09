@@ -1,0 +1,64 @@
+"""Core types and interfaces for the TD engine."""
+
+from dataclasses import dataclass
+from typing import Protocol
+import math
+
+
+@dataclass(slots=True)
+class Vec2:
+    """2D vector with basic operations."""
+    x: float
+    y: float
+
+    def add(self, dx: float, dy: float) -> "Vec2":
+        """Return a new Vec2 offset by (dx, dy)."""
+        return Vec2(self.x + dx, self.y + dy)
+
+    def distance_to(self, other: "Vec2") -> float:
+        """Calculate Euclidean distance to another Vec2."""
+        dx = other.x - self.x
+        dy = other.y - self.y
+        return math.sqrt(dx * dx + dy * dy)
+
+    def direction_to(self, other: "Vec2") -> "Vec2":
+        """Return a normalized direction vector toward another Vec2."""
+        dx = other.x - self.x
+        dy = other.y - self.y
+        dist = math.sqrt(dx * dx + dy * dy)
+        if dist < 1e-9:
+            return Vec2(0.0, 0.0)
+        return Vec2(dx / dist, dy / dist)
+
+    def __add__(self, other: "Vec2") -> "Vec2":
+        """Vector addition."""
+        return Vec2(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other: "Vec2") -> "Vec2":
+        """Vector subtraction."""
+        return Vec2(self.x - other.x, self.y - other.y)
+
+    def __mul__(self, scalar: float) -> "Vec2":
+        """Scalar multiplication."""
+        return Vec2(self.x * scalar, self.y * scalar)
+
+
+class IUpdatable(Protocol):
+    """Protocol for objects that can be updated each tick."""
+    
+    def update(self, dt: float) -> None:
+        """Update the object's state given elapsed time dt."""
+        ...
+
+
+class IDamageable(Protocol):
+    """Protocol for objects that can take damage."""
+    
+    def apply_damage(self, amount: float, kind: str = "physical") -> None:
+        """Apply damage to this object."""
+        ...
+
+    @property
+    def is_dead(self) -> bool:
+        """Return True if this object is dead/destroyed."""
+        ...

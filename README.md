@@ -1,0 +1,209 @@
+# TD Engine - Headless Tower Defense Engine
+
+A deterministic, headless tower defense engine built in Python following SOLID principles. Separates game logic (model) from visualization (view) for maximum flexibility and testability.
+
+## Features
+
+- **Headless Architecture**: Pure game logic with no rendering dependencies
+- **Event-Driven Design**: Event bus for loosely coupled components
+- **Deterministic Simulation**: Perfect for testing, replays, and networked games
+- **Pluggable Components**: Strategy pattern for targeting, spatial indexing, projectiles
+- **Type-Safe**: Uses Python protocols and type hints
+- **Well-Tested**: Comprehensive test suite with pytest
+
+## Core Components
+
+- **Enemy**: Pathfinding entities with HP and damage handling
+- **Tower**: Targeting and firing system with cooldowns
+- **Projectiles**: Straight-line and explosive (AoE) projectiles
+- **Spatial Index**: Efficient enemy querying (with naive implementation for baseline)
+- **Event Bus**: Synchronous pub-sub for decoupled communication
+- **Wallet**: Economy system tracking gold from enemy kills
+- **GameModel**: Main simulation loop with entity lifecycle management
+
+## Prerequisites
+
+- Python 3.11 or higher
+- pip
+
+## Installation
+
+1. Clone the repository:
+```bash
+git clone <repo-url>
+cd cat_defense
+```
+
+2. Install in development mode:
+```bash
+python -m pip install -e .[dev]
+```
+
+This installs the package with dev dependencies (pytest, mypy).
+
+## Running Demos
+
+The engine includes two demo scripts that run headless simulations:
+
+### Minimal Demo
+```bash
+python src/td_engine/demo/demo_minimal.py
+```
+
+Shows basic tower-enemy interaction with a single tower and enemy.
+
+### Projectiles Demo
+```bash
+python src/td_engine/demo/demo_projectiles.py
+```
+
+Demonstrates both archer (single-target) and cannon (AoE) towers against multiple enemies.
+
+Expected output:
+```
+=== Projectiles Demo: Archer vs Cannon ===
+
+Starting simulation with 5 enemies...
+  Archer: fast single-target (3 shots/sec, 30 dmg)
+  Cannon: slow AoE (0.5 shots/sec, 40 dmg, radius 40)
+
+t=3.0s: 4 enemies, $15.0 gold, 1 projectiles
+t=6.0s: 1 enemies, $60.0 gold, 2 projectiles
+
+=== Final Results (t=6.30s) ===
+  Remaining enemies: 0
+  Wallet gold: $75.0
+  Kills: 5
+
+✓ Victory! All enemies defeated!
+```
+
+## Running Tests
+
+Run all tests:
+```bash
+pytest -q
+```
+
+Run with verbose output:
+```bash
+pytest -v
+```
+
+Run specific test file:
+```bash
+pytest tests/test_enemy.py -v
+```
+
+## Project Structure
+
+```
+cat_defense/
+├── src/td_engine/          # Main engine package
+│   ├── __init__.py
+│   ├── core.py            # Vec2, protocols (IUpdatable, IDamageable)
+│   ├── events.py          # Event bus
+│   ├── world.py           # GameModel (main simulation loop)
+│   ├── enemy.py           # Enemy entity
+│   ├── tower.py           # Tower entity
+│   ├── projectiles.py     # Projectile types
+│   ├── factories.py       # Projectile factories
+│   ├── spatial.py         # Spatial indexing
+│   ├── targeting.py       # Targeting strategies
+│   ├── wallet.py          # Economy system
+│   └── demo/              # Demo scripts
+│       ├── demo_minimal.py
+│       └── demo_projectiles.py
+├── tests/                 # Test suite
+│   ├── test_core.py
+│   ├── test_events.py
+│   ├── test_enemy.py
+│   ├── test_world.py
+│   ├── test_spatial.py
+│   ├── test_targeting.py
+│   ├── test_tower.py
+│   └── test_projectiles.py
+├── pyproject.toml         # Package configuration
+├── .gitignore
+└── README.md
+```
+
+## Architecture
+
+### Model-View Separation
+
+The engine is **headless** - it contains zero rendering code. This enables:
+- Unit testing without graphics dependencies
+- Multiple view implementations (2D, 3D, ASCII, web)
+- Deterministic replays and serialization
+- Easy networked multiplayer
+
+### SOLID Principles
+
+- **Single Responsibility**: Each module has one clear purpose
+- **Open/Closed**: Extend behavior via strategies (targeting, factories)
+- **Liskov Substitution**: Protocols define contracts
+- **Interface Segregation**: Small, focused protocols
+- **Dependency Inversion**: Components depend on abstractions (protocols)
+
+### Event-Driven Design
+
+The `EventBus` enables loose coupling:
+```python
+# Enemy death triggers event
+enemy.on_death = lambda e: bus.emit("enemy.died", e)
+
+# Wallet reacts to event (no direct Enemy dependency)
+wallet = Wallet(bus)  # Subscribes internally
+```
+
+## Type Checking (Optional)
+
+Run mypy for static type analysis:
+```bash
+mypy src/td_engine
+```
+
+## Extending the Engine
+
+### Add New Projectile Type
+
+1. Create class implementing `update(dt)` and `done` property
+2. Create factory in `factories.py`
+3. Wire to tower via dependency injection
+
+### Add New Targeting Strategy
+
+1. Implement `pick(origin, radius, candidates)` method
+2. Use with tower: `Tower(..., targeter=YourStrategy())`
+
+### Add New Spatial Index
+
+1. Implement `query_circle(center, radius)` method
+2. Swap in: `space = YourSpatialIndex(world.enemies)`
+
+## Future Enhancements
+
+- **Uniform Grid Spatial Index**: O(1) queries instead of O(n)
+- **Status Effects**: Slow, stun, DOT with composition
+- **Wave Scheduler**: JSON-based wave definitions
+- **Arcade View**: Sprite-based visualization layer
+- **Save/Load**: Serialize game state to JSON
+
+## Development Guidelines
+
+- Keep methods small and focused
+- Write tests for new features
+- Use composition over inheritance
+- Follow existing code patterns
+- Run tests before committing
+
+## Built With
+
+- Python 3.11+
+- pytest (testing)
+- mypy (optional type checking)
+
+## License
+
+This is a demonstration project for learning SOLID principles and game architecture.

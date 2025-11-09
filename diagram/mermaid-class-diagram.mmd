@@ -1,0 +1,172 @@
+classDiagram
+    %% Core types and protocols
+    class Vec2 {
+        +float x
+        +float y
+        +add(dx, dy) Vec2
+        +distance_to(other) float
+        +direction_to(other) Vec2
+    }
+
+    class IUpdatable {
+        <<Protocol>>
+        +update(dt: float) void
+    }
+
+    class IDamageable {
+        <<Protocol>>
+        +apply_damage(amount, kind) void
+        +is_dead: bool
+    }
+
+    class IDynamic {
+        <<Protocol>>
+        +update(dt: float) void
+        +done: bool
+    }
+
+    %% Event system
+    class EventBus {
+        -dict~str, list~ _subscribers
+        +on(topic, fn) void
+        +emit(topic, payload) void
+        +clear(topic) void
+    }
+
+    %% World management
+    class GameModel {
+        +EventBus bus
+        +list enemies
+        +list towers
+        +list dynamics
+        +add_dynamic(obj) void
+        +update(dt: float) void
+    }
+
+    %% Entities
+    class Enemy {
+        +Vec2 pos
+        +float hp
+        +float speed
+        +list~Vec2~ path
+        +int waypoint
+        -bool _dead
+        +callable on_death
+        +update(dt) void
+        +apply_damage(amount, kind) void
+        +is_dead: bool
+        +reached_end() bool
+    }
+
+    class Tower {
+        +Vec2 pos
+        +float range
+        +float fire_rate
+        +float damage
+        +Targeter targeter
+        +SpatialIndex space
+        +ProjectileFactory projectile_factory
+        -float _cd
+        +update(dt) void
+    }
+
+    %% Projectiles
+    class StraightProjectile {
+        +Vec2 pos
+        +target
+        +float speed
+        +float damage
+        +bool done
+        +update(dt) void
+    }
+
+    class ExplosiveProjectile {
+        +Vec2 pos
+        +target
+        +float speed
+        +float damage
+        +float radius
+        +list world_enemies
+        +bool done
+        +update(dt) void
+        -_explode() void
+    }
+
+    %% Factories
+    class ProjectileFactory {
+        +GameModel world
+        +float speed
+        +spawn(origin, target, damage) StraightProjectile
+    }
+
+    class CannonFactory {
+        +GameModel world
+        +float speed
+        +float radius
+        +spawn(origin, target, damage) ExplosiveProjectile
+    }
+
+    %% Spatial indexing
+    class NaiveSpatialIndex {
+        +list entities
+        +query_circle(center, radius) Iterator
+    }
+
+    %% Targeting strategies
+    class FirstFound {
+        +pick(origin, radius, candidates) any
+    }
+
+    class Closest {
+        +pick(origin, radius, candidates) any
+    }
+
+    %% Economy
+    class Wallet {
+        +float gold
+        +float gold_per_kill
+        +_on_enemy_died(enemy) void
+    }
+
+    %% Relationships - Protocols
+    Enemy ..|> IUpdatable : implements
+    Enemy ..|> IDamageable : implements
+    Tower ..|> IUpdatable : implements
+    StraightProjectile ..|> IUpdatable : implements
+    StraightProjectile ..|> IDynamic : implements
+    ExplosiveProjectile ..|> IUpdatable : implements
+    ExplosiveProjectile ..|> IDynamic : implements
+
+    %% Relationships - Composition
+    GameModel *-- EventBus : has
+    GameModel o-- Enemy : contains
+    GameModel o-- Tower : contains
+    GameModel o-- IDynamic : contains
+    
+    Enemy *-- Vec2 : has
+    Tower *-- Vec2 : has
+    Tower --> NaiveSpatialIndex : uses
+    Tower --> FirstFound : uses
+    Tower --> Closest : uses
+    Tower --> ProjectileFactory : uses
+    Tower --> CannonFactory : uses
+    
+    StraightProjectile *-- Vec2 : has
+    StraightProjectile --> Enemy : targets
+    ExplosiveProjectile *-- Vec2 : has
+    ExplosiveProjectile --> Enemy : targets
+    
+    ProjectileFactory --> GameModel : adds to
+    ProjectileFactory ..> StraightProjectile : creates
+    CannonFactory --> GameModel : adds to
+    CannonFactory ..> ExplosiveProjectile : creates
+    
+    NaiveSpatialIndex --> Enemy : queries
+    
+    Wallet --> EventBus : subscribes
+    Enemy --> EventBus : emits via callback
+    
+    %% Notes
+    note for GameModel "Manages game loop and entity lifecycle"
+    note for EventBus "Synchronous, deterministic pub-sub"
+    note for NaiveSpatialIndex "O(n) baseline - swap for optimized version"
