@@ -320,18 +320,19 @@ class KingdomRushVisual(arcade.Window):
             if hasattr(enemy, 'arcade_sprite') and enemy.arcade_sprite:
                 sprite = enemy.arcade_sprite
                 # Apply sprite offset for correct positioning (trimmed sprites)
-                # Get offset from frames_with_offset using current texture index
-                offset_x = 0
-                offset_y = 0
+                # The offset is already correctly calculated in sprite_loader.py
+                offset_x = 0.0
+                offset_y = 0.0
                 if hasattr(sprite, 'frames_with_offset') and hasattr(enemy, 'animation_frame'):
                     frames = sprite.frames_with_offset
                     if len(frames) > 0:
                         frame_index = int(enemy.animation_frame) % len(frames)
                         frame_with_offset = frames[frame_index]
-                        # Use scale_x and scale_y instead of scale tuple
-                        offset_x = frame_with_offset.offset_x * sprite.scale_x
-                        offset_y = frame_with_offset.offset_y * sprite.scale_y
-                
+                        # Apply offset with sprite scale (use scale as float, not tuple)
+                        scale = sprite.scale if isinstance(sprite.scale, (int, float)) else sprite.scale_x
+                        offset_x = frame_with_offset.offset_x * scale
+                        offset_y = frame_with_offset.offset_y * scale
+
                 sprite.center_x = enemy.pos.x + offset_x
                 sprite.center_y = enemy.pos.y + offset_y
         

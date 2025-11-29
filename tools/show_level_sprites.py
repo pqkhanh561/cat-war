@@ -202,10 +202,31 @@ class SpriteViewer(arcade.Window):
                 enemy_types.add(enemy_type)
         
         # Load sprites for each enemy type
+        print("\n[DEBUG] Loading sprites for level...")
         for enemy_type in sorted(enemy_types):
+            print(f"\n[DEBUG] Processing enemy type: {enemy_type}")
             try:
+                # Get sprite mapping info
+                if enemy_type in sprite_map:
+                    theme, prefix, start, end = sprite_map[enemy_type]
+                    print(f"  - Theme: {theme}")
+                    print(f"  - Sprite prefix: {prefix}")
+                    print(f"  - Frame range: {start}-{end}")
+                
                 sprite = self.sprite_manager.create_animated_sprite(enemy_type)
                 if sprite:
+                    print(f"  ✓ Sprite created successfully")
+                    print(f"    - Texture count: {len(sprite.textures)}")
+                    print(f"    - Scale: ({sprite.scale_x}, {sprite.scale_y})")
+                    print(f"    - Has frames_with_offset: {hasattr(sprite, 'frames_with_offset')}")
+                    
+                    if hasattr(sprite, 'frames_with_offset'):
+                        print(f"    - Frames with offset count: {len(sprite.frames_with_offset)}")
+                        if len(sprite.frames_with_offset) > 0:
+                            first_frame = sprite.frames_with_offset[0]
+                            print(f"    - First frame offset: ({first_frame.offset_x}, {first_frame.offset_y})")
+                            print(f"    - First frame size: {first_frame.texture.width}×{first_frame.texture.height}")
+                    
                     enemy_def = enemy_defs.get(enemy_type, {})
                     self.sprites_data.append({
                         'type': enemy_type,
@@ -215,8 +236,12 @@ class SpriteViewer(arcade.Window):
                         'gold': enemy_def.get('gold_reward', '?'),
                         'frame_count': len(sprite.textures)
                     })
+                else:
+                    print(f"  ✗ Sprite creation returned None")
             except Exception as e:
-                print(f"Warning: Could not load sprite for {enemy_type}: {e}")
+                print(f"  ✗ Error: {e}")
+                import traceback
+                traceback.print_exc()
         
         print(f"\n[OK] Loaded {len(self.sprites_data)} sprite types for visual display")
         print("Controls:")
@@ -224,6 +249,10 @@ class SpriteViewer(arcade.Window):
         print("  UP/DOWN : Adjust animation speed")
         print("  SPACE: Pause/Resume animation")
         print("  ESC: Exit")
+        
+        # Print initial sprite debug info
+        if self.sprites_data:
+            self._print_sprite_debug()
     
     def on_draw(self):
         """Render the screen."""
@@ -252,17 +281,21 @@ class SpriteViewer(arcade.Window):
             sprite.texture = sprite.textures[frame_index]
         
         # Apply offset for correct positioning (trimmed sprites)
-        offset_x = 0
-        offset_y = 0
+        # The offset is already correctly calculated in sprite_loader.py
+        offset_x = 0.0
+        offset_y = 0.0
+        has_offset = False
         if hasattr(sprite, 'frames_with_offset'):
             frames = sprite.frames_with_offset
             if len(frames) > 0:
                 frame_index = int(self.animation_frame) % len(frames)
                 frame_with_offset = frames[frame_index]
-                # Use scale_x and scale_y instead of scale tuple
-                offset_x = frame_with_offset.offset_x * sprite.scale_x
-                offset_y = frame_with_offset.offset_y * sprite.scale_y
-        
+                # Apply offset with sprite scale (use scale as float, not tuple)
+                scale = sprite.scale if isinstance(sprite.scale, (int, float)) else sprite.scale_x
+                offset_x = frame_with_offset.offset_x * scale
+                offset_y = frame_with_offset.offset_y * scale
+                has_offset = True
+
         sprite.center_x = center_x + offset_x
         sprite.center_y = center_y + offset_y
         
@@ -307,6 +340,30 @@ class SpriteViewer(arcade.Window):
             20, y_offset,
             arcade.color.LIGHT_GRAY, 16
         )
+        
+        # Draw debug info about offset
+        y_offset -= 35
+        if has_offset:
+            arcade.draw_text(
+                f"Offset Applied: ({offset_x:.2f}, {offset_y:.2f}) px",
+                20, y_offset,
+                arcade.color.LIGHT_CORAL, 14
+            )
+        else:
+            arcade.draw_text(
+                f"Offset: None (no frames_with_offset)",
+                20, y_offset,
+                arcade.color.GRAY, 14
+            )
+        
+        # Draw debug info about sprite dimensions
+        y_offset -= 30
+        if sprite.texture:
+            arcade.draw_text(
+                f"Frame Size: {sprite.texture.width}×{sprite.texture.height} px (scale: {sprite.scale}x)",
+                20, y_offset,
+                arcade.color.LIGHT_BLUE, 14
+            )
         
         # Draw navigation
         arcade.draw_text(
@@ -366,8 +423,10 @@ class SpriteViewer(arcade.Window):
         """Handle key press."""
         if key == arcade.key.LEFT:
             self.current_sprite = (self.current_sprite - 1) % len(self.sprites_data)
+            self._print_sprite_debug()
         elif key == arcade.key.RIGHT:
             self.current_sprite = (self.current_sprite + 1) % len(self.sprites_data)
+            self._print_sprite_debug()
         elif key == arcade.key.UP:
             self.animation_speed = min(30.0, self.animation_speed + 2.0)
         elif key == arcade.key.DOWN:
@@ -376,6 +435,27 @@ class SpriteViewer(arcade.Window):
             self.animation_speed = 0.0 if self.animation_speed > 0 else 10.0
         elif key == arcade.key.ESCAPE:
             arcade.close_window()
+    
+    def _print_sprite_debug(self):
+        """Print debug info about current sprite."""
+        if not self.sprites_data:
+            return
+        
+        current = self.sprites_data[self.current_sprite]
+        sprite = current['sprite']
+        
+        print(f"\n[DEBUG] Switched to sprite: {current['type']}")
+        print(f"  - Frame count: {current['frame_count']}")
+        print(f"  - Sprite scale: ({sprite.scale_x}, {sprite.scale_y})")
+        print(f"  - Current texture: {sprite.texture.width}×{sprite.texture.height} px")
+        
+        if hasattr(sprite, 'frames_with_offset'):
+            print(f"  - Has frames_with_offset: True ({len(sprite.frames_with_offset)} frames)")
+            if len(sprite.frames_with_offset) > 0:
+                frame = sprite.frames_with_offset[0]
+                print(f"  - First frame offset: ({frame.offset_x}, {frame.offset_y})")
+        else:
+            print(f"  - Has frames_with_offset: False")
 
 
 def main():

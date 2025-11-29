@@ -33,7 +33,7 @@ class SpriteInfo:
     
     def __init__(self, name: str, data: dict):
         self.name = name
-        
+
         # Parse texture rectangle: "{{x, y}, {w, h}}" - where sprite is in atlas
         tex_rect = data.get("textureRect", "{{0, 0}, {0, 0}}")
         tex_rect = tex_rect.replace("{", "").replace("}", "")
@@ -42,34 +42,43 @@ class SpriteInfo:
         self.y = int(parts[1])
         self.width = int(parts[2])
         self.height = int(parts[3])
-        
+
         # Parse sprite size (actual trimmed size)
         sprite_size = data.get("spriteSize", "{0, 0}")
         sprite_size = sprite_size.replace("{", "").replace("}", "")
         size_parts = [float(x.strip()) for x in sprite_size.split(",")]
         self.sprite_width = int(size_parts[0])
         self.sprite_height = int(size_parts[1])
-        
-        # Parse sprite offset (positioning within original canvas)
+
+        # Parse sprite offset (center-to-center offset from plist - for reference)
         sprite_offset = data.get("spriteOffset", "{0, 0}")
         sprite_offset = sprite_offset.replace("{", "").replace("}", "")
         offset_parts = [float(x.strip()) for x in sprite_offset.split(",")]
         self.offset_x = float(offset_parts[0])
         self.offset_y = float(offset_parts[1])
-        
+
         # Parse sprite source size (original canvas size before trimming)
         sprite_source = data.get("spriteSourceSize", "{0, 0}")
         sprite_source = sprite_source.replace("{", "").replace("}", "")
         source_parts = [float(x.strip()) for x in sprite_source.split(",")]
         self.source_width = int(source_parts[0])
         self.source_height = int(source_parts[1])
-        
+
+        # Parse sprite color rect (trimmed content position in original canvas)
+        sprite_color_rect = data.get("spriteColorRect", "{{0, 0}, {0, 0}}")
+        sprite_color_rect = sprite_color_rect.replace("{", "").replace("}", "")
+        rect_parts = [float(x.strip()) for x in sprite_color_rect.split(",")]
+        self.color_rect_x = int(rect_parts[0])
+        self.color_rect_y = int(rect_parts[1])
+        self.color_rect_width = int(rect_parts[2])
+        self.color_rect_height = int(rect_parts[3])
+
         # Rotation flag
         self.rotated = data.get("textureRotated", False)
-        
+
         # Trimmed flag
         self.trimmed = data.get("spriteTrimmed", False)
-        
+
         # Aliases (frames that share the same image)
         self.aliases = data.get("aliases", [])
 
@@ -133,23 +142,19 @@ class SpriteAtlas:
         info = self.sprites[frame_name]
         
         # Extract sub-texture from atlas
-        # Note: Coordinate system conversion needed:
-        #   - PLIST uses top-left origin (OpenGL/Cocos2d standard)
-        #   - Arcade uses bottom-left origin
-        #   - Formula: y_arcade = texture_height - y_plist - height
-        texture_height = self.texture.height
-        y_flipped = texture_height - info.y - info.height
-        
+        # Note: Arcade's crop() method uses top-left origin, same as plist!
+        # Unlike sprite positioning which uses bottom-left, texture cropping uses top-left
+        # So we can use the coordinates directly from the plist
         try:
             if info.rotated:
                 # Handle rotated sprites (90 degrees clockwise)
                 # For now, just extract without rotation
                 # TODO: Add proper rotation support
                 pass
-            
+
             sub_texture = self.texture.crop(
                 info.x,
-                y_flipped,
+                info.y,  # Use Y coordinate directly - no flip needed for crop()
                 info.width,
                 info.height
             )
@@ -161,17 +166,17 @@ class SpriteAtlas:
     def get_animation_frames(self, prefix: str, start_frame: int = 1, end_frame: int = 22) -> List[TextureWithOffset]:
         """
         Get animation frames for a prefix within a specific range.
-        
+
         Args:
             prefix: Frame name prefix (e.g., "desertArcher")
             start_frame: Starting frame number (inclusive)
             end_frame: Ending frame number (inclusive)
-            
+
         Returns:
             List of TextureWithOffset for animation
         """
         frames = []
-        
+
         # Load frames in the specified range
         for frame_num in range(start_frame, end_frame + 1):
             # Try different padding formats (e.g., _0001, _001, _01, _1)
@@ -180,16 +185,40 @@ class SpriteAtlas:
                 if frame_name in self.sprites:
                     texture = self.get_sprite(frame_name)
                     if texture:
-                        # Wrap texture with offset information
                         sprite_info = self.sprites[frame_name]
+
+                        # Calculate correct offset based on spriteColorRect
+                        # This is the proper way to handle trimmed sprites
+                        if sprite_info.trimmed:
+                            # Center of original canvas (where entity position is)
+                            original_center_x = sprite_info.source_width / 2.0
+                            original_center_y = sprite_info.source_height / 2.0
+
+                            # Center of trimmed content in original canvas coordinates
+                            # spriteColorRect tells us where the trimmed content was in the original
+                            content_center_x = sprite_info.color_rect_x + sprite_info.color_rect_width / 2.0
+                            content_center_y = sprite_info.color_rect_y + sprite_info.color_rect_height / 2.0
+
+                            # Calculate offset from original center to trimmed content center
+                            # Cocos2d uses top-left origin with Y pointing down
+                            offset_x = content_center_x - original_center_x
+                            offset_y = content_center_y - original_center_y
+
+                            # Flip Y for Arcade's coordinate system (bottom-left origin, Y points up)
+                            offset_y = -offset_y
+                        else:
+                            # No trimming, no offset needed
+                            offset_x = 0.0
+                            offset_y = 0.0
+
                         texture_with_offset = TextureWithOffset(
                             texture,
-                            float(sprite_info.offset_x),
-                            float(sprite_info.offset_y)
+                            offset_x,
+                            offset_y
                         )
                         frames.append(texture_with_offset)
                     break
-        
+
         return frames
 
 
