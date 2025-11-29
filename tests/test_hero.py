@@ -2,7 +2,7 @@
 
 import pytest
 from td_engine.core import Vec2
-from td_engine.hero import Hero, Ability, create_hero_from_dict
+from td_engine.hero import Hero, HeroAbility, create_hero_from_dict
 
 
 def test_hero_init():
@@ -28,8 +28,8 @@ def test_hero_init():
 def test_hero_with_abilities():
     """Test hero initialization with abilities."""
     abilities = [
-        Ability(id="strike", name="Strike", cooldown=5.0),
-        Ability(id="heal", name="Heal", cooldown=10.0)
+        HeroAbility(id="strike", name="Strike", cooldown=5.0),
+        HeroAbility(id="heal", name="Heal", cooldown=10.0)
     ]
     
     hero = Hero(
@@ -186,7 +186,7 @@ def test_hero_stop():
 
 def test_ability_cooldown():
     """Test ability cooldown system."""
-    ability = Ability(id="strike", name="Strike", cooldown=5.0)
+    ability = HeroAbility(id="strike", name="Strike", cooldown=5.0)
     
     assert ability.is_ready()
     
@@ -209,7 +209,7 @@ def test_ability_cooldown():
 
 def test_hero_activate_ability():
     """Test activating hero abilities."""
-    ability = Ability(id="strike", name="Strike", cooldown=5.0)
+    ability = HeroAbility(id="strike", name="Strike", cooldown=5.0)
     hero = Hero(
         pos=Vec2(0, 0),
         hp=100,
@@ -245,7 +245,7 @@ def test_hero_activate_unknown_ability():
 
 def test_hero_dead_no_update():
     """Test that dead hero doesn't update."""
-    ability = Ability(id="strike", name="Strike", cooldown=5.0)
+    ability = HeroAbility(id="strike", name="Strike", cooldown=5.0)
     hero = Hero(
         pos=Vec2(0, 0),
         hp=10,

@@ -9,8 +9,8 @@ from td_engine.utils import Cooldown
 
 
 @dataclass
-class Ability:
-    """Represents a hero ability."""
+class HeroAbility:
+    """Represents a hero ability with cooldown tracking."""
 
     id: str  # Unique identifier
     name: str  # Display name
@@ -56,7 +56,7 @@ class Hero(IUpdatable, ITargetable):
         hp: float,
         max_hp: float,
         speed: float = 100.0,
-        abilities: list[Ability] | None = None
+        abilities: list[HeroAbility] | None = None
     ):
         """
         Initialize a hero.
@@ -195,15 +195,15 @@ class Hero(IUpdatable, ITargetable):
         # Try to use the ability
         return ability.use()
     
-    def get_ability(self, ability_id: str) -> Ability | None:
+    def get_ability(self, ability_id: str) -> HeroAbility | None:
         """
         Get an ability by ID.
-        
+
         Args:
             ability_id: ID of the ability
-            
+
         Returns:
-            Ability or None if not found
+            HeroAbility or None if not found
         """
         return self._ability_map.get(ability_id)
     
@@ -278,7 +278,7 @@ def create_hero_from_dict(data: dict) -> Hero:
     """
     abilities = []
     for ability_data in data.get("abilities", []):
-        ability = Ability(
+        ability = HeroAbility(
             id=ability_data["id"],
             name=ability_data["name"],
             cooldown=ability_data["cooldown"],
