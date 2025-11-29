@@ -2,5 +2,6 @@
 
 from .math import dist2
 from .cooldown import Cooldown
+from .rng import SeededRng
 
-__all__ = ["dist2", "Cooldown"]
+__all__ = ["dist2", "Cooldown", "SeededRng"]

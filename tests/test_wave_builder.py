@@ -16,6 +16,7 @@ from wave_builder import (
     ENEMY_TEMPLATES,
     _generate_wave_events
 )
+from td_engine.utils import SeededRng
 
 
 def test_enemy_templates_defined():
@@ -191,8 +192,7 @@ def test_generate_wave_schedule_high_budget():
 
 def test_generate_wave_events_basic():
     """Test basic wave event generation."""
-    import random
-    rng = random.Random(42)
+    rng = SeededRng(42)
     
     events = _generate_wave_events(
         budget=20,
@@ -209,8 +209,7 @@ def test_generate_wave_events_basic():
 
 def test_generate_wave_events_no_boss_when_disallowed():
     """Test that boss is not spawned when allow_boss=False."""
-    import random
-    rng = random.Random(42)
+    rng = SeededRng(42)
     
     events = _generate_wave_events(
         budget=100,
@@ -225,8 +224,7 @@ def test_generate_wave_events_no_boss_when_disallowed():
 
 def test_generate_wave_events_respects_start_time():
     """Test that events start at or after start_time."""
-    import random
-    rng = random.Random(42)
+    rng = SeededRng(42)
     
     start_time = 10.0
     events = _generate_wave_events(

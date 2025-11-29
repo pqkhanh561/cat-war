@@ -40,6 +40,7 @@ from td_engine.waves import WaveScheduler, SpawnEvent
 from td_engine.world import GameModel
 from td_engine.wallet import Wallet
 from td_engine.sprite_loader import EnemySpriteManager
+from td_engine.utils import SeededRng
 
 
 # Visual constants
@@ -56,17 +57,6 @@ COLOR_LIVES = (255, 50, 50)
 COLOR_WAVE = (100, 200, 255)
 
 
-class MockRng:
-    """Mock RNG for deterministic simulation."""
-    
-    def __init__(self, seed: int = 42):
-        self._random = random.Random(seed)
-    
-    def random(self) -> float:
-        return self._random.random()
-    
-    def randint(self, a: int, b: int) -> int:
-        return self._random.randint(a, b)
 
 
 def load_level_data(level_id: int) -> tuple:
@@ -150,7 +140,7 @@ class KingdomRushVisual(arcade.Window):
             self.paths[lane_name] = GamePath(scaled_waypoints)
         
         # Create game model
-        rng = MockRng(self.seed)
+        rng = SeededRng(self.seed)
         event_bus = EventBus()
         
         initial_lives = self.map_data.get("initial_lives", 20)

@@ -23,19 +23,7 @@ from td_engine.targeting import Closest
 from td_engine.spatial import NaiveSpatialIndex
 from td_engine.factories import ProjectileFactory
 from td_engine.wallet import Wallet
-
-
-class MockRng:
-    """Mock random number generator for testing."""
-    
-    def __init__(self, seed: int = 42):
-        self._rng = random.Random(seed)
-    
-    def random(self) -> float:
-        return self._rng.random()
-    
-    def randint(self, a: int, b: int) -> int:
-        return self._rng.randint(a, b)
+from td_engine.utils import SeededRng
 
 
 def test_full_game_simulation():
@@ -71,7 +59,7 @@ def test_full_game_simulation():
         SpawnEvent(t=5.0, enemy_type="grunt", count=5, spacing=0.3, lane="center"),
     ]
     
-    rng = MockRng(seed=42)
+    rng = SeededRng(seed=42)
     scheduler = WaveScheduler(wave_events, rng)
     
     # Simulation loop
@@ -404,7 +392,7 @@ def test_wave_scheduler_integration():
         SpawnEvent(t=2.0, enemy_type="runner", count=2, spacing=0.3, lane="center"),
     ]
     
-    rng = MockRng(seed=42)
+    rng = SeededRng(seed=42)
     scheduler = WaveScheduler(wave_events, rng)
     
     spawned = []
@@ -541,7 +529,7 @@ def test_complex_gameplay_scenario():
         SpawnEvent(t=0.0, enemy_type="grunt", count=5, spacing=0.3, lane="center"),
         SpawnEvent(t=3.0, enemy_type="grunt", count=5, spacing=0.3, lane="center"),
     ]
-    rng = MockRng(seed=42)
+    rng = SeededRng(seed=42)
     scheduler = WaveScheduler(wave_events, rng)
     
     # Setup abilities

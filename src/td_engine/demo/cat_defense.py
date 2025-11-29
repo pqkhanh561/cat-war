@@ -30,6 +30,7 @@ except ImportError:
     print("Warning: arcade not installed. Running in headless mode.")
 
 from td_engine.core import Vec2
+from td_engine.utils import SeededRng
 
 
 # Game constants
@@ -64,7 +65,7 @@ class CatDefenseModel:
         """
         self.width = width
         self.height = height
-        self.rng = random.Random(seed)
+        self.rng = SeededRng(seed)
         
         # Player state
         self.player = SimpleNamespace(

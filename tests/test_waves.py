@@ -8,25 +8,7 @@ from pathlib import Path
 import pytest
 
 from td_engine.waves import WaveScheduler, SpawnEvent
-
-
-class MockRng:
-    """Mock random number generator for testing."""
-    
-    def __init__(self, seed: int = 42):
-        self._rng = random.Random(seed)
-    
-    def random(self) -> float:
-        return self._rng.random()
-    
-    def randint(self, a: int, b: int) -> int:
-        return self._rng.randint(a, b)
-    
-    def choice(self, seq: list):
-        return self._rng.choice(seq)
-    
-    def shuffle(self, seq: list) -> None:
-        self._rng.shuffle(seq)
+from td_engine.utils import SeededRng
 
 
 def test_spawn_event_from_dict_regular():
@@ -63,7 +45,7 @@ def test_spawn_event_default_lane():
 
 def test_wave_scheduler_init():
     """Test WaveScheduler initialization."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=5, spacing=0.5, lane="center")
     ]
@@ -77,7 +59,7 @@ def test_wave_scheduler_init():
 
 def test_wave_scheduler_sorts_events():
     """Test that WaveScheduler sorts events by time."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=10.0, enemy_type="runner", count=1, spacing=0.0, lane="center"),
         SpawnEvent(t=0.0, enemy_type="grunt", count=1, spacing=0.0, lane="center"),
@@ -93,7 +75,7 @@ def test_wave_scheduler_sorts_events():
 
 def test_wave_scheduler_load_from_json():
     """Test loading wave schedule from JSON file."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     
     wave_data = [
         {"t": 0.0, "spawn": "grunt", "count": 6, "spacing": 0.4, "lane": "center"},
@@ -120,7 +102,7 @@ def test_wave_scheduler_load_from_json():
 
 def test_wave_scheduler_spawn_timing():
     """Test that spawns occur at correct times."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=3, spacing=1.0, lane="center")
     ]
@@ -148,7 +130,7 @@ def test_wave_scheduler_spawn_timing():
 
 def test_wave_scheduler_multiple_events():
     """Test scheduler with multiple spawn events."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=2, spacing=0.5, lane="center"),
         SpawnEvent(t=5.0, enemy_type="runner", count=2, spacing=0.5, lane="left"),
@@ -174,7 +156,7 @@ def test_wave_scheduler_multiple_events():
 
 def test_wave_scheduler_event_payload_format():
     """Test that spawn event payloads have correct versioned format."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=1, spacing=0.0, lane="center")
     ]
@@ -209,14 +191,14 @@ def test_wave_scheduler_deterministic_with_same_seed():
     ]
     
     # Run 1
-    rng1 = MockRng(42)
+    rng1 = SeededRng(42)
     scheduler1 = WaveScheduler(wave_data.copy(), rng1)
     spawned1 = []
     scheduler1.start(seed=42, on_spawn=lambda p: spawned1.append(p))
     scheduler1.update(2.0)
     
     # Run 2 with same seed
-    rng2 = MockRng(42)
+    rng2 = SeededRng(42)
     scheduler2 = WaveScheduler(wave_data.copy(), rng2)
     spawned2 = []
     scheduler2.start(seed=42, on_spawn=lambda p: spawned2.append(p))
@@ -232,7 +214,7 @@ def test_wave_scheduler_deterministic_with_same_seed():
 
 def test_wave_scheduler_is_complete():
     """Test is_complete property."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=2, spacing=0.5, lane="center")
     ]
@@ -251,7 +233,7 @@ def test_wave_scheduler_is_complete():
 
 def test_wave_scheduler_progress():
     """Test progress property."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=1, spacing=0.0, lane="center"),
         SpawnEvent(t=5.0, enemy_type="runner", count=1, spacing=0.0, lane="center"),
@@ -272,7 +254,7 @@ def test_wave_scheduler_progress():
 
 def test_wave_scheduler_no_callback():
     """Test that scheduler doesn't crash if no callback is set."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=1, spacing=0.0, lane="center")
     ]
@@ -286,7 +268,7 @@ def test_wave_scheduler_no_callback():
 
 def test_wave_scheduler_spawn_id_increments():
     """Test that spawn IDs increment across events."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     events = [
         SpawnEvent(t=0.0, enemy_type="grunt", count=2, spacing=0.5, lane="center")
     ]
@@ -303,7 +285,7 @@ def test_wave_scheduler_spawn_id_increments():
 
 def test_wave_scheduler_empty_schedule():
     """Test scheduler with empty event list."""
-    rng = MockRng(42)
+    rng = SeededRng(42)
     scheduler = WaveScheduler([], rng)
     
     spawned = []
