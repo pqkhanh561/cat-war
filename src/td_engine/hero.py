@@ -5,43 +5,41 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from td_engine.core import Vec2, IUpdatable, ITargetable
+from td_engine.utils import Cooldown
 
 
 @dataclass
 class Ability:
     """Represents a hero ability."""
-    
+
     id: str  # Unique identifier
     name: str  # Display name
     cooldown: float  # Cooldown time in seconds
     mana_cost: int = 0  # Mana cost (if using mana system)
-    
+
     # Current cooldown timer
-    _cooldown_remaining: float = field(default=0.0, init=False, repr=False)
-    
+    _cooldown_timer: Cooldown = field(default_factory=Cooldown, init=False, repr=False)
+
     def is_ready(self) -> bool:
         """Check if ability is ready to use."""
-        return self._cooldown_remaining <= 0
-    
+        return self._cooldown_timer.is_ready
+
     def use(self) -> bool:
         """
         Attempt to use the ability.
-        
+
         Returns:
             True if ability was used successfully
         """
         if not self.is_ready():
             return False
-        
-        self._cooldown_remaining = self.cooldown
+
+        self._cooldown_timer.start(self.cooldown)
         return True
-    
+
     def update(self, dt: float) -> None:
         """Update cooldown timer."""
-        if self._cooldown_remaining > 0:
-            self._cooldown_remaining -= dt
-            if self._cooldown_remaining < 0:
-                self._cooldown_remaining = 0
+        self._cooldown_timer.update(dt)
 
 
 class Hero(IUpdatable, ITargetable):

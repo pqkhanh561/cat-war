@@ -7,15 +7,16 @@ from typing import Any
 
 from td_engine.core import Vec2, ITargetable
 from td_engine.events import EventBus
+from td_engine.utils import Cooldown
 
 
 class Ability(ABC):
     """
     Base class for player-activated abilities/spells.
-    
+
     Abilities have cooldowns, cost resources, and emit events when cast.
     """
-    
+
     def __init__(
         self,
         ability_id: str,
@@ -25,7 +26,7 @@ class Ability(ABC):
     ):
         """
         Initialize an ability.
-        
+
         Args:
             ability_id: Unique identifier
             name: Display name
@@ -36,22 +37,19 @@ class Ability(ABC):
         self.name = name
         self.cooldown = cooldown
         self.cost = cost
-        self._cooldown_remaining = 0.0
-    
+        self._cooldown_timer = Cooldown()
+
     def is_ready(self) -> bool:
         """Check if ability is ready to use."""
-        return self._cooldown_remaining <= 0
-    
+        return self._cooldown_timer.is_ready
+
     def get_cooldown_remaining(self) -> float:
         """Get remaining cooldown time."""
-        return max(0.0, self._cooldown_remaining)
-    
+        return self._cooldown_timer.remaining
+
     def update(self, dt: float) -> None:
         """Update cooldown timer."""
-        if self._cooldown_remaining > 0:
-            self._cooldown_remaining -= dt
-            if self._cooldown_remaining < 0:
-                self._cooldown_remaining = 0
+        self._cooldown_timer.update(dt)
     
     @abstractmethod
     def activate(
@@ -79,7 +77,7 @@ class Ability(ABC):
     
     def _start_cooldown(self) -> None:
         """Start the cooldown timer."""
-        self._cooldown_remaining = self.cooldown
+        self._cooldown_timer.start(self.cooldown)
     
     def _emit_cast_event(
         self,

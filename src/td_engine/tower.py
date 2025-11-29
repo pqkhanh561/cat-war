@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from typing import Any
 from td_engine.core import Vec2, ISpatialIndex, IProjectileFactory
+from td_engine.utils import Cooldown
 
 
 class Targeter:
@@ -15,7 +16,7 @@ class Targeter:
 class Tower:
     """
     Tower that targets and attacks enemies.
-    
+
     Implements IUpdatable protocol.
     """
     pos: Vec2
@@ -25,32 +26,31 @@ class Tower:
     targeter: Targeter
     space: ISpatialIndex
     projectile_factory: IProjectileFactory
-    _cd: float = field(default=0.0, init=False)
+    _cooldown: Cooldown = field(default_factory=Cooldown, init=False)
 
     def update(self, dt: float) -> None:
         """
         Update tower: cooldown, find target, spawn projectile.
-        
+
         Args:
             dt: Time delta in seconds
         """
         # Update cooldown
-        if self._cd > 0:
-            self._cd -= dt
-        
+        self._cooldown.update(dt)
+
         # Can't fire if on cooldown
-        if self._cd > 0:
+        if not self._cooldown.is_ready:
             return
-        
+
         # Find target
         candidates = self.space.query_circle(self.pos, self.range)
         target = self.targeter.pick(self.pos, self.range, candidates)
-        
+
         if target is None:
             return
-        
+
         # Spawn projectile
         self.projectile_factory.spawn(self.pos, target, self.damage)
-        
+
         # Reset cooldown
-        self._cd = 1.0 / self.fire_rate
+        self._cooldown.start(1.0 / self.fire_rate)
