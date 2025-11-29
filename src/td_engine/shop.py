@@ -1,6 +1,5 @@
 """Shop system with command pattern for tower building, upgrading, and selling."""
 
-import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
@@ -114,7 +113,7 @@ class BuildTowerCommand(Command):
             payload = {
                 "topic": "tower.built.v1",
                 "version": "1.0.0",
-                "timestamp": int(time.time() * 1000),
+                "timestamp": game_model.elapsed_time,
                 "seed": getattr(game_model, 'seed', None),
                 "data": {
                     "tower_id": tower_id,
@@ -206,7 +205,7 @@ class UpgradeTowerCommand(Command):
             payload = {
                 "topic": "tower.upgraded.v1",
                 "version": "1.0.0",
-                "timestamp": int(time.time() * 1000),
+                "timestamp": game_model.elapsed_time,
                 "seed": getattr(game_model, 'seed', None),
                 "data": {
                     "tower_id": self.tower_id,
@@ -290,7 +289,7 @@ class SellTowerCommand(Command):
             payload = {
                 "topic": "tower.sold.v1",
                 "version": "1.0.0",
-                "timestamp": int(time.time() * 1000),
+                "timestamp": game_model.elapsed_time,
                 "seed": getattr(game_model, 'seed', None),
                 "data": {
                     "tower_id": self.tower_id,

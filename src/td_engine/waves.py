@@ -1,7 +1,6 @@
 """Wave scheduling system for TD Engine."""
 
 import json
-import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Any
@@ -158,20 +157,20 @@ class WaveScheduler:
     def _create_spawn_payload(self, event: SpawnEvent, spawn_index: int) -> dict[str, Any]:
         """
         Create a versioned spawn event payload.
-        
+
         Args:
             event: The spawn event definition
             spawn_index: Index of this spawn within the event's count
-            
+
         Returns:
             Event payload dictionary with versioned format
         """
         self.spawn_counter += 1
-        
+
         return {
             "topic": "wave.spawn.v1",
             "version": "1.0.0",
-            "timestamp": int(time.time() * 1000),
+            "timestamp": self.elapsed,
             "seed": self.rng.randint(0, 999999),
             "data": {
                 "type": event.enemy_type,

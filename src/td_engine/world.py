@@ -34,7 +34,7 @@ class GameModel:
     def __init__(self, bus: EventBus, lives: int = 20) -> None:
         """
         Initialize the game model.
-        
+
         Args:
             bus: Event bus for pub-sub communication
             lives: Starting number of lives (default 20)
@@ -48,6 +48,7 @@ class GameModel:
         self.game_over = False
         self.map = None  # Map instance with lanes and build pads
         self.wallet = None  # Wallet instance for gold management
+        self.elapsed_time = 0.0  # Track deterministic game time
 
     def add_dynamic(self, obj: IDynamic) -> None:
         """
@@ -126,12 +127,11 @@ class GameModel:
         
         # Emit enemy.leaked.v1 event
         from td_engine.events import create_event_payload
-        import time
-        
+
         payload = {
             "topic": "enemy.leaked.v1",
             "version": "1.0.0",
-            "timestamp": int(time.time() * 1000),
+            "timestamp": self.elapsed_time,  # Use deterministic game time
             "seed": getattr(self, 'seed', None),
             "data": {
                 "enemy_id": getattr(enemy, 'id', id(enemy)),
@@ -141,14 +141,14 @@ class GameModel:
             }
         }
         self.bus.emit("enemy.leaked.v1", payload)
-        
+
         # Check for game over
         if self.lives <= 0 and not self.game_over:
             self.game_over = True
             game_over_payload = {
                 "topic": "game.over.v1",
                 "version": "1.0.0",
-                "timestamp": int(time.time() * 1000),
+                "timestamp": self.elapsed_time,  # Use deterministic game time
                 "seed": getattr(self, 'seed', None),
                 "data": {
                     "reason": "lives_depleted",
@@ -160,14 +160,17 @@ class GameModel:
     def update(self, dt: float) -> None:
         """
         Update all entities and clean up dead/done items.
-        
+
         Args:
             dt: Time delta in seconds
         """
         # Don't update if game is over
         if self.game_over:
             return
-        
+
+        # Track elapsed game time (deterministic)
+        self.elapsed_time += dt
+
         # Update enemies
         for enemy in self.enemies:
             enemy.update(dt)

@@ -1,6 +1,5 @@
 """Spells and abilities system for player-activated effects."""
 
-import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any
@@ -84,21 +83,23 @@ class Ability(ABC):
         bus: EventBus,
         origin: Vec2,
         seed: int,
+        game_time: float,
         **data
     ) -> None:
         """
         Emit a spell.cast.v1 event.
-        
+
         Args:
             bus: Event bus
             origin: Cast origin position
             seed: Random seed
+            game_time: Deterministic game time (from world.elapsed_time)
             **data: Additional event data
         """
         payload = {
             "topic": "spell.cast.v1",
             "version": "1.0.0",
-            "timestamp": int(time.time() * 1000),
+            "timestamp": game_time,
             "seed": seed,
             "data": {
                 "spell": self.id,
@@ -180,6 +181,7 @@ class MeteorStrike(Ability):
             bus=bus,
             origin=origin,
             seed=seed,
+            game_time=world.elapsed_time,
             enemies_hit=len(enemies_hit),
             damage_dealt=damage_dealt,
             radius=self.radius
@@ -277,6 +279,7 @@ class ArrowVolley(Ability):
             bus=bus,
             origin=origin,
             seed=seed,
+            game_time=world.elapsed_time,
             enemies_hit=len(targets),
             damage_dealt=damage_dealt,
             max_targets=self.max_targets,
@@ -360,6 +363,7 @@ class Reinforce(Ability):
             bus=bus,
             origin=origin,
             seed=seed,
+            game_time=world.elapsed_time,
             towers_affected=len(towers_affected),
             damage_multiplier=self.damage_multiplier,
             duration=self.duration,
