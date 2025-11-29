@@ -186,10 +186,10 @@ def apply_stacking_rules(effects: list) -> list:
         return effects
     
     # Separate by type
-    slows = [e for e in effects if type(e).__name__ == 'Slow']
-    stuns = [e for e in effects if type(e).__name__ == 'Stun']
-    dots = [e for e in effects if type(e).__name__ == 'DamageOverTime']
-    others = [e for e in effects if type(e).__name__ not in ('Slow', 'Stun', 'DamageOverTime')]
+    slows = [e for e in effects if isinstance(e, Slow)]
+    stuns = [e for e in effects if isinstance(e, Stun)]
+    dots = [e for e in effects if isinstance(e, DamageOverTime)]
+    others = [e for e in effects if not isinstance(e, (Slow, Stun, DamageOverTime))]
     
     # Stun: keep only the longest
     if stuns:

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from typing import Optional, Callable, TYPE_CHECKING
 from td_engine.core import Vec2
 from td_engine.path import Path
+from td_engine.status import Slow, Stun, DamageOverTime
 
 if TYPE_CHECKING:
     from td_engine.status import IStatusEffect
@@ -150,10 +151,10 @@ class Enemy:
         
         for effect in self.status_effects:
             # Check for Slow effects
-            if hasattr(effect, 'amount') and type(effect).__name__ == 'Slow':
+            if isinstance(effect, Slow):
                 speed_multiplier *= effect.amount
             # Check for Stun effects (completely stops movement)
-            elif type(effect).__name__ == 'Stun':
+            elif isinstance(effect, Stun):
                 return 0.0
         
         # Enforce minimum speed cap
@@ -169,7 +170,7 @@ class Enemy:
             dt: Time delta in seconds
         """
         for effect in self.status_effects:
-            if type(effect).__name__ == 'DamageOverTime':
+            if isinstance(effect, DamageOverTime):
                 damage = effect.damage_per_second * dt
                 self.apply_damage(damage, kind="dot")
 
